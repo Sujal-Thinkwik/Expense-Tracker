@@ -9,7 +9,6 @@ import {
 } from "react-icons/io5";
 import { formatCurrency, summaryData } from "./dashboardData";
 
-// Icon, accent colour and whether a rise is good news, per card.
 const cardStyle: Record<string, { icon: IconType; color: string; upIsGood: boolean }> = {
   Income: { icon: IoArrowDownCircleOutline, color: "teal", upIsGood: true },
   Expenses: { icon: IoArrowUpCircleOutline, color: "red", upIsGood: false },

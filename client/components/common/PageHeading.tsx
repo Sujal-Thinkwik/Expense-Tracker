@@ -13,14 +13,12 @@ type PageHeadingProps = {
   title: string;
   description?: string;
   breadcrumbs?: BreadcrumbItem[];
-  rightSection?: React.ReactNode;
 };
 
 const PageHeading: React.FC<PageHeadingProps> = ({
   title,
   description,
   breadcrumbs,
-  rightSection,
 }) => {
   // An empty trail means this is the dashboard itself, so "Dashboard" is the
   // current page rather than a link.
@@ -116,7 +114,6 @@ const PageHeading: React.FC<PageHeadingProps> = ({
         )}
       </Box>
 
-      {rightSection && <Group gap="sm">{rightSection}</Group>}
     </Group>
   );
 };
