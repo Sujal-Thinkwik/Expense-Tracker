@@ -1,80 +1,58 @@
-
+import { Badge, Card, Group, SimpleGrid, Text, ThemeIcon } from "@mantine/core";
+import type { IconType } from "react-icons";
 import {
-  Card,
-  Group,
-  Text,
-  ThemeIcon,
-  SimpleGrid,
-  Box,
-} from "@mantine/core";
+  IoArrowDown,
+  IoArrowDownCircleOutline,
+  IoArrowUp,
+  IoArrowUpCircleOutline,
+  IoWalletOutline,
+} from "react-icons/io5";
+import { formatCurrency, summaryData } from "./dashboardData";
 
-import { IoMdTrendingUp, IoMdTrendingDown } from "react-icons/io";
-import { IoWalletOutline } from "react-icons/io5";
+// Icon, accent colour and whether a rise is good news, per card.
+const cardStyle: Record<string, { icon: IconType; color: string; upIsGood: boolean }> = {
+  Income: { icon: IoArrowDownCircleOutline, color: "teal", upIsGood: true },
+  Expenses: { icon: IoArrowUpCircleOutline, color: "red", upIsGood: false },
+  Balance: { icon: IoWalletOutline, color: "primary", upIsGood: true },
+};
 
 const SummaryCard = () => {
-  const summaryData = [
-    {
-      title: "Credited Amount",
-      amount: "₹ 45,000.00",
-      icon: IoMdTrendingUp,
-      color: "green",
-    //   bg: "#EAF8EF",
-    },
-    {
-      title: "Debited Amount",
-      amount: "₹ 18,500.00",
-      icon: IoMdTrendingDown,
-      color: "red",
-      bg: "#FDECEC",
-    },
-    {
-      title: "Current Balance",
-      amount: "₹ 26,500.00",
-      icon: IoWalletOutline,
-      color: "blue",
-      bg: "#EAF2FF",
-    },
-  ];
-
   return (
-    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} mt="md" spacing="lg">
+    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
       {summaryData.map((item) => {
-        const Icon = item.icon;
+        const { icon: Icon, color, upIsGood } = cardStyle[item.title];
+        const isUp = item.trend === "up";
+        const isGood = isUp === upIsGood;
+        const ArrowIcon = isUp ? IoArrowUp : IoArrowDown;
 
         return (
-          <Card
-            key={item.title}
-            shadow="md"
-            padding="xl"
-            radius="lg"
-            withBorder
-            bg={item.bg}
-          >
-            <Group align="center" gap="lg" h="100%">
-              <ThemeIcon
-                size={65}
-                radius="lg"
-                variant="light"
-                color={item.color}
-              >
-                <Icon size={32} />
-              </ThemeIcon>
-
-              <Box>
-                <Text
-                  fz="xs"   
-                  c="dimmed"
-                  tt="uppercase"
-                  fw={600}
-                >
+          <Card key={item.title} radius="lg" padding="lg">
+            <Group justify="space-between" align="center">
+              <Group gap="sm">
+                <Text fw={600} c="dimmed">
                   {item.title}
                 </Text>
+              </Group>
 
-                <Text size="xl" fw={800} c="dark">
-                  {item.amount}
-                </Text>
-              </Box>
+              <Badge
+                variant="light"
+                color={color}
+                radius="xl"
+                size="md"
+                tt="none"
+                leftSection={<ArrowIcon size={12} />}
+              >
+                {item.change}%
+              </Badge>
             </Group>
+
+            <Text fz={28} fw={700} mt="md" ff="var(--font-geist-mono)" lh={1.2}>
+              {formatCurrency(item.amount)}
+            </Text>
+
+            <Text fz="sm" c="dimmed" mt={4}>
+              vs last month
+            </Text>
           </Card>
         );
       })}

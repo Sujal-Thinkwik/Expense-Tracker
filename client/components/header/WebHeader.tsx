@@ -1,6 +1,13 @@
-import { Avatar, Flex, Group, Text, TextInput } from "@mantine/core";
-import Logo from "../common/Logo";
-import { IoSearch } from "react-icons/io5";
+import {
+  ActionIcon,
+  Avatar,
+  Button,
+  Flex,
+  Group,
+  Indicator,
+  TextInput,
+} from "@mantine/core";
+import { IoAddCircleOutline, IoNotificationsOutline, IoSearch } from "react-icons/io5";
 import { useAppSelector } from "@/store";
 import { useMounted } from "@mantine/hooks";
 
@@ -24,12 +31,31 @@ const WebHeader = () => {
     >
       <TextInput
         placeholder="Search..."
-        w={300}
-        leftSection={<IoSearch size="1rem" />}
+        w={350}
+        variant="filled"
+        size="md"
+        leftSection={<IoSearch size="18px"  />}
       />
-      <Group gap="xs" align="center">
+      <Group gap="md" align="center">
+        <Button
+          variant="outline"
+          radius="md"
+          leftSection={<IoAddCircleOutline size={18} />}
+        >
+          Add money
+        </Button>
+        <Indicator color="orange" size={8} offset={6} processing>
+          <ActionIcon
+            size="xl"
+            variant="subtle"
+            color="gray"
+            radius="xl"
+            aria-label="Notifications"
+          >
+            <IoNotificationsOutline size={22} />
+          </ActionIcon>
+        </Indicator>
         <Avatar color="primary">{initials}</Avatar>
-        <Text>{userInfo?.firstName} {userInfo?.lastName}</Text>
       </Group>
     </Flex>
   );

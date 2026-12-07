@@ -1,14 +1,26 @@
-import PageHeading from "@/components/common/PageHeading";
+import CashFlowChart from "@/components/dashboard/CashFlowChart";
+import IncomeExpenseChart from "@/components/dashboard/IncomeExpenseChart";
+import RecentExpenses from "@/components/dashboard/RecentExpenses";
 import SummaryCard from "@/components/dashboard/SummaryCard";
-import { Stack } from "@mantine/core";
+import { Grid, GridCol, Stack } from "@mantine/core";
 
-const page = () => {
+const DashboardPage = () => {
   return (
-    <>
-      <PageHeading title="Dashboard" description="Welcome to your dashboard" />
+    <Stack gap="lg">
       <SummaryCard />
-    </>
+
+      <Grid gap="lg">
+        <GridCol span={{ base: 12, lg: 8 }}>
+          <IncomeExpenseChart />
+        </GridCol>
+        <GridCol span={{ base: 12, lg: 4 }}>
+          <CashFlowChart />
+        </GridCol>
+      </Grid>
+
+      <RecentExpenses />
+    </Stack>
   );
 };
 
-export default page;
+export default DashboardPage;

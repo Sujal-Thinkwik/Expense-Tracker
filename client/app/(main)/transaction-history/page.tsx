@@ -1,5 +1,15 @@
+import PageHeading from "@/components/common/PageHeading";
+
 const TransactionHistoryPage = () => {
-  return <div>Transaction History Page</div>;
+  return (
+    <>
+      <PageHeading
+        title="Transaction History"
+        description="Browse and filter all your past transactions."
+        breadcrumbs={[{ label: "Transaction History" }]}
+      />
+    </>
+  );
 };
 
 export default TransactionHistoryPage;
