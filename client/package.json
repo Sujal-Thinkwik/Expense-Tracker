@@ -20,7 +20,7 @@
     "@tiptap/react": "^3.32.2",
     "@tiptap/starter-kit": "^3.32.2",
     "dayjs": "^1.11.23",
-    "next": "16.4.3",
+    "next": "16.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.91.0",

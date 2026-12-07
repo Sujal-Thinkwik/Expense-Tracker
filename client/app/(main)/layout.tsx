@@ -37,7 +37,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <AppShell
         header={{ height: 75 }}
         navbar={{
-          width: { base: 300, sm: collapsed ? 80 : 250 },
+          width: { base: 300, sm: collapsed ? 80 : 280 },
           breakpoint: "sm",
           collapsed: { mobile: !opened },
         }}
@@ -52,6 +52,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         </AppShell.Header>
         <AppShell.Navbar
           p="md"
+          py="lg"
           style={{
             borderRight: "1px solid var(--mantine-color-gray-2)",
             transition: "width 200ms ease",
