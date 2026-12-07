@@ -68,10 +68,10 @@ export const signupController = async (req: Request, res: Response): Promise<voi
     res.status(201).json(   
       successResponse("User created successfully", {
         id: user.id,
-        firstName: user.first_name,
-        lastName: user.last_name,
+        firstName: user.firstName,
+        lastName: user.lastName,
         email: user.email,
-        createdAt: user.created_at,
+        createdAt: user.createdAt,
       })
     );
   } catch (error) {

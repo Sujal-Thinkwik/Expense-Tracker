@@ -1,31 +1,15 @@
-import dotenv from "dotenv";
-import pg, { type QueryResultRow } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client.js";
+import { getDatabaseUrl } from "./databaseUrl.js";
 
-dotenv.config();
+const adapter = new PrismaPg({ connectionString: getDatabaseUrl() });
 
-const { Pool } = pg;
+export const prisma = new PrismaClient({ adapter });
 
-const pool = new Pool({
-  host: process.env.DB_HOST ?? "localhost",
-  port: Number(process.env.DB_PORT ?? 5432),
-  user: process.env.DB_USER ?? "postgres",
-  password: process.env.DB_PASSWORD ?? "postgres",
-  database: process.env.DB_NAME ?? "expense_tracker",
-  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
-});
-
-export async function query<T extends QueryResultRow = QueryResultRow>(
-  text: string,
-  params: unknown[] = []
-) {
-  const result = await pool.query<T>(text, params);
-  return result;
-}
- 
 export async function testConnection(): Promise<boolean> {
   try {
-    const result = await pool.query("SELECT NOW() AS current_time");
-    console.log("PostgreSQL connected successfully:", result.rows[0]?.current_time);
+    await prisma.$queryRaw`SELECT 1`;
+    console.log("PostgreSQL connected successfully (Prisma)");
     return true;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown database error";
@@ -34,4 +18,4 @@ export async function testConnection(): Promise<boolean> {
   }
 }
 
-export default pool;
+export default prisma;
