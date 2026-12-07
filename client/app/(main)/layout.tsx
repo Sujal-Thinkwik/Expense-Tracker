@@ -1,7 +1,7 @@
 "use client";
 
-import ActivityStyleGuard from "@/components/common/ActivityStyleGuard";
-import Logo from "@/components/common/Logo";
+import ActivityStyleGuard from "@/common/ActivityStyleGuard";
+import Logo from "@/common/Logo";
 import WebHeader from "@/components/header/WebHeader";
 import {
   ActionIcon,

@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Center, Card, Box } from "@mantine/core";
-import Logo from "@/components/common/Logo";
+import Logo from "@/common/Logo";
 
 const AuthLayout: React.FC<{ children: React.ReactNode }> = ({
   children,

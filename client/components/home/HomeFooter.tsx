@@ -1,4 +1,4 @@
-import Logo from "@/components/common/Logo";
+import Logo from "@/common/Logo";
 import {
   Anchor,
   Box,
@@ -16,8 +16,6 @@ import Link from "next/link";
 import { homeNavLinks } from "./homeLinks";
 
 const HomeFooter = () => {
-  // Read the current year only in the browser: with cacheComponents, calling
-  // new Date() during the build-time prerender is not allowed.
   const mounted = useMounted();
   const year = mounted ? new Date().getFullYear() : null;
 

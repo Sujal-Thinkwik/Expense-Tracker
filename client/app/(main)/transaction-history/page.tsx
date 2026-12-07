@@ -1,4 +1,4 @@
-import PageHeading from "@/components/common/PageHeading";
+import PageHeading from "@/common/PageHeading";
 
 const TransactionHistoryPage = () => {
   return (

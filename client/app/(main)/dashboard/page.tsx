@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import PageHeading from "@/components/common/PageHeading";
+import PageHeading from "@/common/PageHeading";
 import CashFlowChart from "@/components/dashboard/CashFlowChart";
 import IncomeExpenseChart from "@/components/dashboard/IncomeExpenseChart";
 import RecentExpenses from "@/components/dashboard/RecentExpenses";
@@ -9,8 +9,6 @@ import { Grid, GridCol, Group, Stack } from "@mantine/core";
 
 const YEARS = [2026, 2027];
 
-// Reads ?year= from the URL. searchParams is request data, so with
-// cacheComponents it must be awaited inside a <Suspense> boundary.
 const DashboardYearTabs = async ({
   searchParams,
 }: Pick<PageProps<"/dashboard">, "searchParams">) => {
