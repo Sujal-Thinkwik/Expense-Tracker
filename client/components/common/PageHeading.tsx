@@ -6,16 +6,13 @@ import { IoChevronForward, IoGridOutline, IoHomeOutline } from "react-icons/io5"
 
 export type BreadcrumbItem = {
   label: string;
-  /** Leave out for the current page: it is shown as plain text. */
   href?: string;
 };
 
 type PageHeadingProps = {
   title: string;
   description?: string;
-  /** Trail after the home icon, e.g. [{ label: "Report" }]. */
   breadcrumbs?: BreadcrumbItem[];
-  /** Optional content on the right, such as action buttons. */
   rightSection?: React.ReactNode;
 };
 
@@ -25,10 +22,14 @@ const PageHeading: React.FC<PageHeadingProps> = ({
   breadcrumbs,
   rightSection,
 }) => {
+  // An empty trail means this is the dashboard itself, so "Dashboard" is the
+  // current page rather than a link.
+  const isDashboard = breadcrumbs?.length === 0;
+
   return (
-    <Group justify="space-between" align="flex-end" mb="lg" gap="md">
+    <Group justify="space-between" align="flex-end" mb="" gap="md">
       <Box>
-        {breadcrumbs && breadcrumbs.length > 0 && (
+        {breadcrumbs && (
           <Breadcrumbs
             separator={<IoChevronForward size={12} />}
             separatorMargin={6}
@@ -51,21 +52,30 @@ const PageHeading: React.FC<PageHeadingProps> = ({
               </Group>
             </Anchor>
 
-            <Anchor
-              component={Link}
-              href="/dashboard"
-              c="dimmed"
-              aria-label="Dashboard"
-              display="flex"
-              td="none"
-            >
-              <Group gap="5px">
-                <IoGridOutline size={14} />{" "}
-                <Text fz="sm" ml={4} >
+            {isDashboard ? (
+              <Group gap="5px" c="primary" aria-current="page">
+                <IoGridOutline size={14} />
+                <Text fz="sm" ml={4} fw={600} c="inherit">
                   Dashboard
                 </Text>
               </Group>
-            </Anchor>
+            ) : (
+              <Anchor
+                component={Link}
+                href="/dashboard"
+                c="dimmed"
+                aria-label="Dashboard"
+                display="flex"
+                td="none"
+              >
+                <Group gap="5px">
+                  <IoGridOutline size={14} />{" "}
+                  <Text fz="sm" ml={4}>
+                    Dashboard
+                  </Text>
+                </Group>
+              </Anchor>
+            )}
             
             {breadcrumbs.map((item, index) => {
               const isLast = index === breadcrumbs.length - 1;
