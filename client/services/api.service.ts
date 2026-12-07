@@ -18,7 +18,7 @@ export const baseQuery = fetchBaseQuery({
   },
 });
 
-const tags = ["GET_ALL_REPO"];
+const tags = ["GET_ALL_REPO", "Category", "RecurringEntry"];
 
 export const apiService = createApi({
   baseQuery,

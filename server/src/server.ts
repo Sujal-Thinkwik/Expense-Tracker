@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express, {
   type Express,
+  type NextFunction,
   type Request,
   type Response,
 } from "express";
@@ -11,6 +12,8 @@ import rateLimit from "express-rate-limit";
 
 import { testConnection } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
+import categoryRoutes from "./routes/category.routes.js";
+import recurringRoutes from "./routes/recurring.routes.js";
 import { errorResponse } from "./utils/apiResponse.js";
 
 dotenv.config();
@@ -46,6 +49,14 @@ app.get("/health", (_req: Request, res: Response) => {
 
 // API routes
 app.use(`${apiPrefix}/auth`, authRoutes);
+app.use(`${apiPrefix}/categories`, categoryRoutes);
+app.use(`${apiPrefix}/recurring-entries`, recurringRoutes);
+
+// Any unexpected error from a route ends up here and is returned as JSON.
+app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(error);
+  res.status(500).json(errorResponse("Something went wrong", "INTERNAL_SERVER_ERROR"));
+});
 
 const validateDatabaseConnection = async (): Promise<void> => {
   const dbConnected = await testConnection();

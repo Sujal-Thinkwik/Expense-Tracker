@@ -1,6 +1,12 @@
-import type { User } from "../generated/prisma/client.js";
-
-export type UserRecord = User;
+export type UserRecord = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+};
 
 export type CreateUserInput = {
   firstName: string;
@@ -8,3 +14,14 @@ export type CreateUserInput = {
   email: string;
   password: string;
 };
+
+/** Columns of "users", renamed to camelCase. */
+export const USER_COLUMNS = `
+  id,
+  first_name AS "firstName",
+  last_name  AS "lastName",
+  email,
+  password,
+  created_at AS "createdAt",
+  updated_at AS "updatedAt"
+`;

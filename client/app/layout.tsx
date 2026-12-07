@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import "@mantine/core/styles.css";
 import "@mantine/charts/styles.css";
+import "@mantine/dates/styles.css";
 import "./globals.css";
 
 import {

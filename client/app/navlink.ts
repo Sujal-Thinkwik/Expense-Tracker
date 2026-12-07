@@ -2,6 +2,7 @@ import {
   IoBarChartOutline,
   IoGridOutline,
   IoListOutline,
+  IoPricetagsOutline,
   IoWalletOutline,
 } from "react-icons/io5";
 
@@ -17,5 +18,6 @@ export const navItems = [
     href: "/transaction-history",
     icon: IoListOutline,
   },
+  { label: "Category", href: "/category", icon: IoPricetagsOutline },
   { label: "Report", href: "/report", icon: IoBarChartOutline },
 ];

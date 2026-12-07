@@ -94,7 +94,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   aria-label={item.label}
                   leftSection={<item.icon size={mini ? 20 : 18} />}
                   active={pathname === item.href}
-                  variant={pathname === item.href ? "filled" : "subtle"}
+                  variant={pathname === item.href ? "light" : "subtle"}
                   color="primary"
                   fw={600}
                   style={{ borderRadius: "10px" }}
