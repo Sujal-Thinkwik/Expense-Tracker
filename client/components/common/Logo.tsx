@@ -1,18 +1,26 @@
-import { Title, Text, Flex, Box } from "@mantine/core";
+import { Title, Text, Box } from "@mantine/core";
 
-const Logo = () => {
+interface LogoProps {
+  withDescription?: boolean;
+  align?: "left" | "center" | "right";
+  fz?: "xs" | "sm" | "md" | "lg" | "xl";
+}
+
+const Logo:React.FC<LogoProps> = ({ withDescription=true, align="center",fz='md' }) => {
   return (
     <>
       <Box>
-        <Title order={3} ta="center">
+        <Title order={3} ta={align}>
           Expense{" "}
           <Text component="span" c="primary" inherit>
             Tracker.
           </Text>
         </Title>
-        <Text c="gray.5" fz='sm' textWrap="wrap" ta="center">
-          Manage your expenses and track your finances effortlessly.
-        </Text>
+        {withDescription && (
+          <Text c="gray.5" fz={fz} textWrap="wrap" ta={align}>
+            Manage your expenses and track your finances effortlessly.
+          </Text>
+        )}
       </Box>
     </>
   );

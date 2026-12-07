@@ -5,7 +5,11 @@ import { Suspense } from "react";
 import "@mantine/core/styles.css";
 import "./globals.css";
 
-import { MantineProvider } from "@mantine/core";
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+} from "@mantine/core";
 import ReduxProvider from "@/providers/ReduxProvider";
 import { theme } from "@/theme/color";
 
@@ -28,8 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      {...mantineHtmlProps}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <ColorSchemeScript />
+      </head>
       <body className="min-h-full flex flex-col">
         <MantineProvider theme={theme}>
             <ReduxProvider>{children}</ReduxProvider>

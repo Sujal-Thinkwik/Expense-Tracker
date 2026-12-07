@@ -1,26 +1,94 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #f2f2f2;
-  --foreground: #171717;
+  /* Base colors */
+  --background: #F7F9FC;
+  --foreground: #202939;
+
+  /* Brand colors */
+  --primary: #155EEF;
+  --primary-hover: #104CC5;
+  --primary-light: #E8F1FF;
+
+  /* Financial colors */
+  --income: #16A36A;
+  --income-light: #DCFCE7;
+
+  --expense: #E05252;
+  --expense-light: #FEE8E7;
+
+  --balance: #2875C7;
+  --balance-light: #E8F1FF;
+
+  /* Surface colors */
+  --sidebar: #FFFFFF;
+  --card: #FFFFFF;
+  --input: #FFFFFF;
+
+  /* Text colors */
+  --text-primary: #202939;
+  --text-secondary: #667085;
+  --text-muted: #98A2B3;
+
+  /* Border and shadow */
+  --border: #E4E7EC;
+  --border-light: #F0F2F5;
+
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+
+  /* Typography */
+  --font-inter: "Inter", Arial, Helvetica, sans-serif;
+  --font-roboto-mono: "Roboto Mono", monospace;
+
+  /* Radius */
+  --radius-card: 14px;
+  --radius-button: 8px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+
+  --color-income: var(--income);
+  --color-income-light: var(--income-light);
+
+  --color-expense: var(--expense);
+  --color-expense-light: var(--expense-light);
+
+  --color-balance: var(--balance);
+  --color-balance-light: var(--balance-light);
+
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-border: var(--border);
+  --color-border-light: var(--border-light);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-roboto-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter);
+  margin: 0;
 }
