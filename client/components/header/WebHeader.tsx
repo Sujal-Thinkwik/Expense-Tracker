@@ -21,23 +21,19 @@ const WebHeader = () => {
     ? `${userInfo.firstName.charAt(0)}${userInfo.lastName.charAt(0)}`
     : "GU";
   return (
-    <Flex
-      w="100%"
-      h="100%"
-      align="center"
-      justify="space-between"
-      gap={4}
-      visibleFrom="md"
-    >
+    <Flex w="100%" h="100%" align="center" justify="space-between" gap={4}>
+      {/* Search and "Add money" only fit on larger screens. */}
       <TextInput
+        visibleFrom="md"
         placeholder="Search..."
         w={350}
         variant="filled"
         size="md"
         leftSection={<IoSearch size="18px"  />}
       />
-      <Group gap="md" align="center">
+      <Group gap="md" align="center" wrap="nowrap" ml="auto">
         <Button
+          visibleFrom="md"
           variant="outline"
           radius="md"
           leftSection={<IoAddCircleOutline size={18} />}

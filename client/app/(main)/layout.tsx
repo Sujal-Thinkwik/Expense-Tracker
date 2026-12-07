@@ -2,17 +2,19 @@
 
 import ActivityStyleGuard from "@/common/ActivityStyleGuard";
 import Logo from "@/common/Logo";
+import LogoMark from "@/common/LogoMark";
 import WebHeader from "@/components/header/WebHeader";
 import {
   ActionIcon,
   AppShell,
   Box,
   Burger,
+  Center,
+  CloseButton,
   Group,
   NavLink,
   Stack,
   Text,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
@@ -23,7 +25,8 @@ import { IoChevronBack } from "react-icons/io5";
 import { navItems } from "../navlink";
 
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [opened, { toggle }] = useDisclosure();
+  // Mobile menu (drawer) open state.
+  const [opened, { toggle, close }] = useDisclosure();
   const [collapsed, { toggle: toggleCollapsed }] = useDisclosure(false);
   const pathname = usePathname();
 
@@ -45,28 +48,41 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         layout="alt"
       >
         <AppShell.Header style={{ borderBottom: "1px solid var(--mantine-color-gray-1)" }}>
-          <Group h="100%" px="xl">
-            <WebHeader />
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+          <Group h="100%" px={{ base: "md", sm: "xl" }} wrap="nowrap">
+            {/* Mobile: menu button and brand mark on the left */}
+            <Group gap="sm" hiddenFrom="sm" wrap="nowrap">
+              <Burger opened={opened} onClick={toggle} size="sm" aria-label="Open menu" />
+            </Group>
+            <Box flex={1} h="100%">
+              <WebHeader />
+            </Box>
           </Group>
         </AppShell.Header>
         <AppShell.Navbar
           p="md"
-          py="lg"
           style={{
             borderRight: "1px solid var(--mantine-color-gray-2)",
             transition: "width 200ms ease",
           }}
         >
-          <Box h={36}>
+          <Group h={36} justify="space-between" wrap="nowrap">
             {mini ? (
-              <Title order={3} ta="center" c="primary">
-                E.
-              </Title>
+              <Center w="100%">
+                <LogoMark size={36} />
+              </Center>
             ) : (
               <Logo withDescription={false} align="left" />
             )}
-          </Box>
+
+            {/* Close button for the mobile menu */}
+            <CloseButton
+              hiddenFrom="sm"
+              onClick={close}
+              size="lg"
+              radius="xl"
+              aria-label="Close menu"
+            />
+          </Group>
 
           <Stack gap="xs" mt="lg">
             <Text
@@ -92,6 +108,8 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   href={item.href}
                   label={mini ? undefined : item.label}
                   aria-label={item.label}
+                  // Close the mobile menu after choosing a page.
+                  onClick={close}
                   leftSection={<item.icon size={mini ? 20 : 18} />}
                   active={pathname === item.href}
                   variant={pathname === item.href ? "light" : "subtle"}
