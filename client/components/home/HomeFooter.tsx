@@ -11,10 +11,16 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useMounted } from "@mantine/hooks";
 import Link from "next/link";
 import { homeNavLinks } from "./homeLinks";
 
 const HomeFooter = () => {
+  // Read the current year only in the browser: with cacheComponents, calling
+  // new Date() during the build-time prerender is not allowed.
+  const mounted = useMounted();
+  const year = mounted ? new Date().getFullYear() : null;
+
   return (
     <Box component="footer">
       {/* Call to action */}
@@ -95,7 +101,7 @@ const HomeFooter = () => {
 
           <Divider my="xl" color="dark.5" />
           <Text c="gray.6" fz="sm" ta="center">
-            © {new Date().getFullYear()} Expense Tracker. All rights reserved.
+            © {year} Expense Tracker. All rights reserved.
           </Text>
         </Container>
       </Box>
