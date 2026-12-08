@@ -27,7 +27,7 @@ export type TokenResponse = {
   tokenExpiry: string | number;
 };
 
-const authApi = apiService.injectEndpoints({
+export const authApi = apiService.injectEndpoints({
   endpoints: (builder) => ({
     signUp: builder.mutation<ApiResponse<{ userId?: number }>, SignUpRequest>({
       query: (body) => ({

@@ -1,14 +1,9 @@
 "use client";
 
-import { openConfirmModal } from "@/common/AppModal";
-import { apiService } from "@/services/api.service";
-import { useLogoutMutation } from "@/services/auth.service";
-import { useAppDispatch } from "@/store";
-import { SET_AUTH_TOKEN, SET_AUTH_USER } from "@/store/app/auth.slice";
-import { NavLink, ThemeIcon, Tooltip } from "@mantine/core";
+import { NavLink, Tooltip } from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { IoLogOutOutline } from "react-icons/io5";
-import { toast } from "sonner";
+import { confirmLogout } from "./confirmLogout";
 
 type LogoutNavItemProps = {
   /** Icon-only sidebar. */
@@ -19,41 +14,11 @@ type LogoutNavItemProps = {
 
 /** "Logout" item for the sidebar, with a confirm dialog. */
 const LogoutNavItem: React.FC<LogoutNavItemProps> = ({ mini = false, onOpen }) => {
-  const [logout] = useLogoutMutation();
-  const dispatch = useAppDispatch();
   const router = useRouter();
 
-  const handleLogout = async () => {
-    try {
-      const response = await logout().unwrap();
-      toast.success(response.message);
-    } catch {
-      // Even if the server call fails (e.g. the session already expired),
-      // still sign out on this device.
-      toast.success("Logged out");
-    }
-
-    // Clear the saved user and token, and any cached data from this account.
-    dispatch(SET_AUTH_USER(null));
-    dispatch(SET_AUTH_TOKEN({ access: "", refresh: "", expires: "" }));
-    dispatch(apiService.util.resetApiState());
-    router.replace("/signin");
-  };
-
-  const confirmLogout = () => {
+  const handleClick = () => {
     onOpen?.();
-    openConfirmModal({
-      icon: (
-        <ThemeIcon size={56} radius="xl" variant="light" color="red">
-          <IoLogOutOutline size={28} />
-        </ThemeIcon>
-      ),
-      title: "Log out?",
-      message: "You will need to sign in again to access your account.",
-      confirmLabel: "Log out",
-      color: "red",
-      onConfirm: handleLogout,
-    });
+    confirmLogout(router);
   };
 
   return (
@@ -64,7 +29,7 @@ const LogoutNavItem: React.FC<LogoutNavItemProps> = ({ mini = false, onOpen }) =
         label={mini ? undefined : "Logout"}
         aria-label="Logout"
         leftSection={<IoLogOutOutline size={mini ? 20 : 18} />}
-        onClick={confirmLogout}
+        onClick={handleClick}
         color="red"
         c="red.7"
         fw={600}

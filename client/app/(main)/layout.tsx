@@ -91,44 +91,48 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   (mini ? (
                     <Divider color="gray.2" mx="xs" />
                   ) : (
-                    <Text fw={700} size="xs" c="gray.5" tt="uppercase" >
+                    <Text fw={700} size="xs" c="gray.5" tt="uppercase">
                       {group.label}
                     </Text>
                   ))}
 
-                {group.children.map((item) => (
-                  <Tooltip
-                    key={item.href}
-                    label={item.label}
-                    position="right"
-                    withArrow
-                    disabled={!mini}
-                  >
-                    <NavLink
-                      component={Link}
-                      href={item.href}
-                      label={mini ? undefined : item.label}
-                      aria-label={item.label}
-                      // Close the mobile menu after choosing a page.
-                      onClick={close}
-                      leftSection={<item.icon size={mini ? 20 : 18} />}
-                      active={pathname === item.href}
-                      variant={pathname === item.href ? "light" : "subtle"}
-                      color="primary"
-                      fw={600}
-                      style={{ borderRadius: "10px" }}
-                      styles={
-                        mini
-                          ? {
-                              root: { justifyContent: "center" },
-                              section: { marginInlineEnd: 0 },
-                              body: { display: "none" },
-                            }
-                          : undefined
-                      }
-                    />
-                  </Tooltip>
-                ))}
+                {group.children.map((item) => {
+                  // Match on the path only, so "/settings?tab=profile" is active on any Settings tab.
+                  const active = pathname === item.href.split("?")[0];
+                  return (
+                    <Tooltip
+                      key={item.href}
+                      label={item.label}
+                      position="right"
+                      withArrow
+                      disabled={!mini}
+                    >
+                      <NavLink
+                        component={Link}
+                        href={item.href}
+                        label={mini ? undefined : item.label}
+                        aria-label={item.label}
+                        // Close the mobile menu after choosing a page.
+                        onClick={close}
+                        leftSection={<item.icon size={mini ? 20 : 18} />}
+                        active={active}
+                        variant={active ? "light" : "subtle"}
+                        color="primary"
+                        fw={600}
+                        style={{ borderRadius: "10px" }}
+                        styles={
+                          mini
+                            ? {
+                                root: { justifyContent: "center" },
+                                section: { marginInlineEnd: 0 },
+                                body: { display: "none" },
+                              }
+                            : undefined
+                        }
+                      />
+                    </Tooltip>
+                  );
+                })}
               </Stack>
             ))}
           </Stack>
@@ -152,7 +156,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               size={32}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               pos="absolute"
-              bottom={16  }
+              bottom={16}
               right={-16}
               style={{
                 zIndex: 1,

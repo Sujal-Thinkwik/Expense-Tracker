@@ -47,7 +47,7 @@ export const navItems: NavGroup[] = [
   {
     label: "Account",
     children: [
-      { label: "Settings", href: "/settings", icon: IoSettingsOutline },
+      { label: "Settings", href: "/settings?tab=profile", icon: IoSettingsOutline },
     ],
   },
 ];

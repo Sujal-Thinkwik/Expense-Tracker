@@ -4,14 +4,24 @@ import PageHeading from "@/common/PageHeading";
 import { useAppSelector } from "@/store";
 import { Skeleton, Tabs } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
+import { useRouter, useSearchParams } from "next/navigation";
 import { IoKeyOutline, IoPersonOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import ChangePasswordForm from "./ChangePasswordForm";
 import ProfileForm from "./ProfileForm";
 import SecurityPanel from "./SecurityPanel";
 import SettingsSection from "./SettingsSection";
 
-/** Settings: Profile, Change password and Security tabs. */
+const TABS = ["profile", "password", "security"] as const;
+type SettingsTab = (typeof TABS)[number];
+
+const isTab = (value: string | null): value is SettingsTab => TABS.includes(value as SettingsTab);
+
+/** Settings: Profile, Change password and Security tabs. The open tab is ?tab= in the URL. */
 const SettingsPage = () => {
+  const router = useRouter();
+  const tabParam = useSearchParams().get("tab");
+  const tab: SettingsTab = isTab(tabParam) ? tabParam : "profile";
+
   // The user is restored from localStorage, which only exists in the browser,
   // so wait until mounted (same as the header) to avoid a hydration mismatch.
   const mounted = useMounted();
@@ -25,7 +35,11 @@ const SettingsPage = () => {
         breadcrumbs={[{ label: "Settings" }]}
       />
 
-      <Tabs defaultValue="profile" variant="pills" radius="md" mt="lg">
+      <Tabs
+        value={tab}
+        // Keep the URL in step, so the header menu (and links) can open a tab.
+        onChange={(value) => isTab(value) && router.replace(`/settings?tab=${value}`, { scroll: false })}
+        variant="pills" radius="md" mt="lg">
         <Tabs.List mb="lg">
           <Tabs.Tab value="profile" leftSection={<IoPersonOutline size={16} />}>
             Profile

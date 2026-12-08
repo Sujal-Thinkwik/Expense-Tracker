@@ -83,6 +83,7 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
               hideControls
               data-autofocus
               size="md"
+              withAsterisk
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}
@@ -98,6 +99,7 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
             <CategorySelect
               type={type}
               value={field.value}
+              withAsterisk={true}
               onChange={field.onChange}
               error={fieldState.error?.message}
             />
@@ -114,6 +116,7 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
                 valueFormat="DD MMM YYYY"
                 maxDate={today}
                 leftSection={<IoCalendarOutline size={16} />}
+                withAsterisk={true}
                 value={field.value || null}
                 onChange={(value) => field.onChange(value ?? "")}
                 error={fieldState.error?.message}
@@ -128,7 +131,8 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
               <Select
                 label="Payment method"
                 data={PAYMENT_METHOD_OPTIONS}
-                value={field.value}
+                value={field.value} 
+                withAsterisk={true}
                 onChange={(value) => value && field.onChange(value as PaymentMethod)}
                 allowDeselect={false}
                 comboboxProps={{ withinPortal: true }}

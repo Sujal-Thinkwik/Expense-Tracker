@@ -11,10 +11,11 @@ type CategorySelectProps = {
   value: string;
   onChange: (id: string) => void;
   error?: string;
+  withAsterisk?: boolean;
 };
 
 /** Picks one of the user's categories of the given type (credit or debit). */
-const CategorySelect = ({ type, value, onChange, error }: CategorySelectProps) => {
+const CategorySelect = ({ type, value, onChange, error, withAsterisk }: CategorySelectProps) => {
   // Reuses the cached category list from the Category page.
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
 
@@ -31,6 +32,7 @@ const CategorySelect = ({ type, value, onChange, error }: CategorySelectProps) =
     <Select
       label="Category"
       placeholder={isLoading ? "Loading…" : "Choose a category"}
+      withAsterisk={withAsterisk}
       data={options.map((c) => ({ value: c.id, label: c.name }))}
       value={value || null}
       onChange={(id) => onChange(id ?? "")}
