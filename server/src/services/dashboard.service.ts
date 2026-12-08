@@ -1,6 +1,8 @@
 import { currentMonth, monthRange, shiftMonth } from "../utils/month.js";
 import {
   getSpendingByCategory,
+  getSummaryBefore,
+  getSummaryBetween,
   getTransactionSummary,
   listTransactions,
 } from "./transaction.service.js";
@@ -25,15 +27,15 @@ export async function getDashboard(userId: string, year: number) {
       // Summary cards: all-time totals, same as Transaction History.
       getTransactionSummary(userId),
       // For the "vs last month" chips.
-      getTransactionSummary(userId, { from: thisMonthStart, to: nextMonthStart }),
-      getTransactionSummary(userId, { from: lastMonthStart, to: thisMonthStart }),
-      getTransactionSummary(userId, { to: thisMonthStart }), // balance at the end of last month
+      getSummaryBetween(userId, thisMonthStart, nextMonthStart),
+      getSummaryBetween(userId, lastMonthStart, thisMonthStart),
+      getSummaryBefore(userId, thisMonthStart), // balance at the end of last month
 
       // Income vs expenses chart: one summary per month of the year.
       Promise.all(
         MONTH_NAMES.map(async (name, index) => {
           const [from, to] = monthRange(`${year}-${String(index + 1).padStart(2, "0")}`);
-          const { credit, debit } = await getTransactionSummary(userId, { from, to });
+          const { credit, debit } = await getSummaryBetween(userId, from, to);
           return { month: name, credit, debit };
         }),
       ),

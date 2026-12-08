@@ -5,7 +5,7 @@ import {
   IoPricetagsOutline,
   IoSettingsOutline,
 } from "react-icons/io5";
-import { PiWalletThin } from "react-icons/pi";
+import { PiWalletLight } from "react-icons/pi";
 
 export type NavItem = {
   label: string;
@@ -33,7 +33,7 @@ export const navItems: NavGroup[] = [
       {
         label: "Transaction History",
         href: "/transaction-history",
-        icon: PiWalletThin,
+        icon: PiWalletLight,
       },
       { label: "Budgets", href: "/budgets", icon: IoPieChartOutline },
     ],

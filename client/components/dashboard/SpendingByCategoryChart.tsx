@@ -60,7 +60,7 @@ const SpendingByCategoryChart = ({ byCategory = [], year, loading }: SpendingByC
               valueFormatter={formatCurrency}
               tooltipDataSource="segment"
               chartLabel={formatCurrency(total)}
-              styles={{ tooltip: { width: "220px" } }}
+              styles={{ tooltip: { width: "250px" } }}
             />
           </Center>
 

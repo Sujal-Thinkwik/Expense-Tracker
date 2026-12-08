@@ -13,65 +13,53 @@ const SELECT_TRANSACTION = `
   FROM transactions t
   JOIN categories c ON c.id = t.category_id`;
 
-type SummaryOptions = {
-  /** Only transactions up to and including this one (its running balance). */
-  upToId?: string;
-  /** Only transactions on or after this date (YYYY-MM-DD). */
-  from?: string;
-  /** Only transactions before this date (YYYY-MM-DD), not including it. */
-  to?: string;
+/** A "SUM(amount) per type" result, e.g. [{ type: "CREDIT", total: 500 }, { type: "DEBIT", total: 200 }]. */
+type TotalByType = { type: TransactionType; total: number };
+
+/** Turns the per-type totals into { credit, debit, balance }. */
+const toSummary = (rows: TotalByType[]): TransactionSummary => {
+  const credit = rows.find((row) => row.type === "CREDIT")?.total ?? 0;
+  const debit = rows.find((row) => row.type === "DEBIT")?.total ?? 0;
+  return { credit, debit, balance: credit - debit };
 };
 
-/**
- * Total credit, total debit and balance (credit − debit).
- *
- * - No options: across all the user's transactions (the summary cards).
- * - `upToId`: transactions up to and including that one, oldest first by date
- *   then time added — i.e. the running balance after it.
- * - `from` / `to`: transactions in a date range, e.g. one month.
- */
-export async function getTransactionSummary(
-  userId: string,
-  { upToId, from, to }: SummaryOptions = {},
-): Promise<TransactionSummary> {
-  // Add only the conditions that were asked for.
-  const conditions = ["user_id = $1"];
-  const params: unknown[] = [userId];
-
-  if (upToId) {
-    params.push(upToId);
-    // Same date and earlier, or same date added earlier (or the transaction itself).
-    conditions.push(
-      `(date, created_at) <= (SELECT date, created_at FROM transactions WHERE id = $${params.length})`,
-    );
-  }
-  if (from) {
-    params.push(from);
-    conditions.push(`date >= $${params.length}`);
-  }
-  if (to) {
-    params.push(to);
-    conditions.push(`date < $${params.length}`);
-  }
-
-  // One row per type, e.g. [{ type: "CREDIT", total: 50000 }, { type: "DEBIT", total: 2500 }]
-  const result = await query<{ type: TransactionType; total: number }>(
+/** Total credit, total debit and balance across all the user's transactions. */
+export async function getTransactionSummary(userId: string) {
+  const result = await query<TotalByType>(
     `SELECT type, SUM(amount) AS total
      FROM transactions
-     WHERE ${conditions.join(" AND ")}
+     WHERE user_id = $1
      GROUP BY type`,
-    params,
+    [userId],
   );
-
-  const credit = result.rows.find((row) => row.type === "CREDIT")?.total ?? 0;
-  const debit = result.rows.find((row) => row.type === "DEBIT")?.total ?? 0;
-  return { credit, debit, balance: credit - debit };
+  return toSummary(result.rows);
 }
 
-/**
- * Total spent (debits) per category between two dates (`to` not included),
- * biggest first. Used by Budgets and the dashboard's category chart.
- */
+/** Same totals, for dates from `from` up to (not including) `to`, e.g. one month. */
+export async function getSummaryBetween(userId: string, from: string, to: string) {
+  const result = await query<TotalByType>(
+    `SELECT type, SUM(amount) AS total
+     FROM transactions
+     WHERE user_id = $1 AND date >= $2 AND date < $3
+     GROUP BY type`,
+    [userId, from, to],
+  );
+  return toSummary(result.rows);
+}
+
+/** Same totals, for everything before `date`, e.g. the balance at the end of last month. */
+export async function getSummaryBefore(userId: string, date: string) {
+  const result = await query<TotalByType>(
+    `SELECT type, SUM(amount) AS total
+     FROM transactions
+     WHERE user_id = $1 AND date < $2
+     GROUP BY type`,
+    [userId, date],
+  );
+  return toSummary(result.rows);
+}
+
+/** Total spent (debits) per category from `from` up to (not including) `to`. */
 export async function getSpendingByCategory(userId: string, from: string, to: string) {
   const result = await query<{ categoryId: string; name: string; color: string; spent: number }>(
     `SELECT c.id AS "categoryId", c.name, c.color, SUM(t.amount) AS spent
@@ -85,11 +73,34 @@ export async function getSpendingByCategory(userId: string, from: string, to: st
   return result.rows;
 }
 
+/**
+ * The balance right after each of the user's transactions, like a bank statement.
+ * Reads them oldest first and keeps a running total: id -> balance.
+ */
+async function getRunningBalances(userId: string) {
+  const result = await query<{ id: string; type: TransactionType; amount: number }>(
+    `SELECT id, type, amount
+     FROM transactions
+     WHERE user_id = $1
+     ORDER BY date, created_at`,
+    [userId],
+  );
+
+  const balances = new Map<string, number>();
+  let balance = 0;
+  for (const row of result.rows) {
+    balance += row.type === "CREDIT" ? row.amount : -row.amount;
+    balance = Math.round(balance * 100) / 100; // keep it to paise, no float drift
+    balances.set(row.id, balance);
+  }
+  return balances;
+}
+
 /** One page of the user's transactions, newest first, each with its running balance. */
 export async function listTransactions(userId: string, options: TransactionListQuery) {
   const { type, search, page, limit } = options;
 
-  // Build the WHERE clause from only the filters that were given.
+  // Add a condition only for the filters that were given.
   const conditions = ["t.user_id = $1"];
   const params: unknown[] = [userId];
 
@@ -121,15 +132,9 @@ export async function listTransactions(userId: string, options: TransactionListQ
   );
   const total = Number(count.rows[0].total);
 
-  // Running balance after each row on this page, using the summary query above.
-  // It counts all the user's transactions up to that row, so it's right even
-  // when the list is filtered or searched.
-  const items = await Promise.all(
-    rows.rows.map(async (row) => {
-      const { balance } = await getTransactionSummary(userId, { upToId: row.id });
-      return { ...toTransaction(row), balance };
-    }),
-  );
+  // Balances come from all the user's transactions, so they stay right when the list is filtered.
+  const balances = await getRunningBalances(userId);
+  const items = rows.rows.map((row) => ({ ...toTransaction(row), balance: balances.get(row.id) ?? 0 }));
 
   return {
     items,
