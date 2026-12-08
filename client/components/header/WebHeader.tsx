@@ -1,6 +1,5 @@
 "use client";
 
-import { openTransactionForm } from "@/components/transaction/form/TransactionForm";
 import { confirmLogout } from "@/components/auth/confirmLogout";
 import {
   Avatar,
@@ -10,7 +9,6 @@ import {
   Group,
   Menu,
   Text,
-  TextInput,
   UnstyledButton,
 } from "@mantine/core";
 import {
@@ -19,11 +17,11 @@ import {
   IoKeyOutline,
   IoLogOutOutline,
   IoPersonOutline,
-  IoSearch,
 } from "react-icons/io5";
 import { useAppSelector } from "@/store";
 import { useMounted } from "@mantine/hooks";
 import { useRouter } from "next/navigation";
+import NavSearch from "./NavSearch";
 
 const WebHeader = () => {
   // The user comes from redux-persist (localStorage), which only exists in the
@@ -38,14 +36,7 @@ const WebHeader = () => {
   return (
     <Flex w="100%" h="100%" align="center" justify="space-between" gap={4}>
       {/* Search and "Add money" only fit on larger screens. */}
-      <TextInput
-        visibleFrom="md"
-        placeholder="Search..."
-        w={350}
-        variant="filled"
-        size="md"
-        leftSection={<IoSearch size="18px" />}
-      />
+      <NavSearch />
       <Group gap="md" align="center" wrap="nowrap" ml="auto">
         {/* <Button
           visibleFrom="md"
