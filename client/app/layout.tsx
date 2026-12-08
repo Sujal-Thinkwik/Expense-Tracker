@@ -12,6 +12,7 @@ import {
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
+import AppModalsProvider from "@/providers/AppModalsProvider";
 import ReduxProvider from "@/providers/ReduxProvider";
 import { theme } from "@/theme/color";
 
@@ -42,7 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <MantineProvider theme={theme}>
-            <ReduxProvider>{children}</ReduxProvider>
+            <ReduxProvider>
+              {/* Inside Redux so modal content can use the API hooks. */}
+              <AppModalsProvider>{children}</AppModalsProvider>
+            </ReduxProvider>
         </MantineProvider>
       </body>
     </html>

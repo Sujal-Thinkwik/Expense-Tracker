@@ -147,7 +147,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               size={32}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               pos="absolute"
-              bottom={18}
+              bottom={16  }
               right={-16}
               style={{
                 zIndex: 1,
