@@ -19,7 +19,8 @@ const categoryApi = apiService.injectEndpoints({
     }),
     updateCategory: builder.mutation<ApiResponse<Category>, CategoryInput & { id: string }>({
       query: ({ id, ...body }) => ({ url: `/categories/${id}`, method: "PUT", body }),
-      invalidatesTags: ["Category"],
+      // Transactions show the category's name and colour, so refresh them too.
+      invalidatesTags: ["Category", "Transaction"],
     }),
     deleteCategory: builder.mutation<ApiResponse<{ id: string }>, string>({
       query: (id) => ({ url: `/categories/${id}`, method: "DELETE" }),

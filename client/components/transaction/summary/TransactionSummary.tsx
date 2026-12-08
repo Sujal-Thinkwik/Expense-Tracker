@@ -1,14 +1,14 @@
-import { Card, Group, SimpleGrid, Text, ThemeIcon } from "@mantine/core";
+import { Card, Group, SimpleGrid, Skeleton, Text, ThemeIcon } from "@mantine/core";
 import type { IconType } from "react-icons";
 import { IoArrowDownOutline, IoArrowUpOutline, IoWalletOutline } from "react-icons/io5";
 import { formatCurrency } from "../transaction.utils";
 
 type SummaryItem = { label: string; value: number; color: string; icon: IconType; hint: string };
 
-type TransactionSummaryProps = { credit: number; debit: number; balance: number };
+type TransactionSummaryProps = { credit: number; debit: number; balance: number; loading?: boolean };
 
 /** Three cards: total credit, total debit and the balance left. */
-const TransactionSummary = ({ credit, debit, balance }: TransactionSummaryProps) => {
+const TransactionSummary = ({ credit, debit, balance, loading = false }: TransactionSummaryProps) => {
   const items: SummaryItem[] = [
     { label: "Credit amount", value: credit, color: "teal", icon: IoArrowDownOutline, hint: "Money in" },
     { label: "Debit amount", value: debit, color: "red", icon: IoArrowUpOutline, hint: "Money out" },
@@ -33,9 +33,13 @@ const TransactionSummary = ({ credit, debit, balance }: TransactionSummaryProps)
               <Icon size={18} />
             </ThemeIcon>
           </Group>
-          <Text fz={26} fw={700} mt="xs" lh={1.2} c={label === "Balance" && value < 0 ? "red" : undefined}>
-            {formatCurrency(value)}
-          </Text>
+          {loading ? (
+            <Skeleton h={31} w="60%" mt="xs" radius="sm" />
+          ) : (
+            <Text fz={26} fw={700} mt="xs" lh={1.2} c={label === "Balance" && value < 0 ? "red" : undefined}>
+              {formatCurrency(value)}
+            </Text>
+          )}
           <Text fz="sm" c="dimmed" mt={4}>
             {hint}
           </Text>

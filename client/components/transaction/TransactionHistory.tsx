@@ -1,54 +1,46 @@
 "use client";
 
+import AppTable from "@/common/AppTable";
 import PageHeading from "@/common/PageHeading";
-import { Button, Card, Group, Pagination, Stack, Text } from "@mantine/core";
+import { getErrorMessage } from "@/services/getErrorMessage";
+import {
+  useGetTransactionSummaryQuery,
+  useGetTransactionsQuery,
+} from "@/services/transaction.service";
+import { Alert, Button, Card, Group, Stack } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { IoArrowDownOutline, IoArrowUpOutline } from "react-icons/io5";
 import { openTransactionForm } from "./form/TransactionForm";
 import TransactionEmptyState from "./list/TransactionEmptyState";
-import TransactionTable from "./list/TransactionTable";
+import { transactionColumns } from "./list/transactionColumns";
 import TransactionToolbar from "./list/TransactionToolbar";
 import TransactionSummary from "./summary/TransactionSummary";
-import { SAMPLE_TRANSACTIONS } from "./sampleTransactions";
-import type { TransactionFilter, TransactionInput } from "./transaction.types";
-import { summarise, toLedger } from "./transaction.utils";
+import type { TransactionFilter } from "./transaction.types";
 
-const PAGE_SIZE = 8;
-
-let nextId = 0;
+const PAGE_SIZE = 10;
 
 /** Transaction History page: credit/debit buttons, totals and the ledger table. */
 const TransactionHistory = () => {
-  // For the design, transactions live in memory, seeded with sample data.
-  // Replace with the transactions API query once it exists.
-  const [transactions, setTransactions] = useState(SAMPLE_TRANSACTIONS);
-  const ledger = useMemo(() => toLedger(transactions), [transactions]);
-  const totals = useMemo(() => summarise(transactions), [transactions]);
-
-  const addTransaction = useCallback((input: TransactionInput) => {
-    setTransactions((prev) => [...prev, { ...input, id: `new-${++nextId}` }]);
-  }, []);
-
   const [filter, setFilter] = useState<TransactionFilter>("ALL");
   const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebouncedValue(search, 200);
+  const [debouncedSearch] = useDebouncedValue(search.trim(), 300);
   const [page, setPage] = useState(1);
 
-  const visible = useMemo(() => {
-    const term = debouncedSearch.trim().toLowerCase();
-    return ledger.filter(
-      (row) =>
-        (filter === "ALL" || row.type === filter) &&
-        (!term ||
-          row.category.name.toLowerCase().includes(term) ||
-          row.note?.toLowerCase().includes(term)),
-    );
-  }, [ledger, filter, debouncedSearch]);
+  // Cards: GET /transactions/summary
+  const summary = useGetTransactionSummaryQuery();
 
-  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageRows = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  // Table: GET /transactions (filter, search and paging on the server)
+  const list = useGetTransactionsQuery({
+    type: filter === "ALL" ? undefined : filter,
+    search: debouncedSearch || undefined,
+    page,
+    limit: PAGE_SIZE,
+  });
+  const rows = list.data?.items ?? [];
+  const pagination = list.data?.pagination;
+  const total = pagination?.total ?? 0;
+  const filtered = filter !== "ALL" || Boolean(debouncedSearch);
 
   // Back to page 1 whenever the filter or search changes.
   const changeFilter = useCallback((value: TransactionFilter) => {
@@ -73,7 +65,7 @@ const TransactionHistory = () => {
             color="teal"
             radius="md"
             leftSection={<IoArrowDownOutline size={18} />}
-            onClick={() => openTransactionForm("CREDIT", addTransaction)}
+            onClick={() => openTransactionForm("CREDIT")}
           >
             Credit amount
           </Button>
@@ -81,46 +73,53 @@ const TransactionHistory = () => {
             color="red"
             radius="md"
             leftSection={<IoArrowUpOutline size={18} />}
-            onClick={() => openTransactionForm("DEBIT", addTransaction)}
+            onClick={() => openTransactionForm("DEBIT")}
           >
             Debit amount
           </Button>
         </Group>
       </Group>
 
-      <TransactionSummary {...totals} />
+      {summary.error ? (
+        <Alert color="red" variant="light">
+          {getErrorMessage(summary.error, "Could not load the totals")}
+        </Alert>
+      ) : (
+        <TransactionSummary
+          credit={summary.data?.credit ?? 0}
+          debit={summary.data?.debit ?? 0}
+          balance={summary.data?.balance ?? 0}
+          loading={summary.isLoading}
+        />
+      )}
 
       <Card radius="lg" padding="lg">
         <TransactionToolbar
-          count={visible.length}
+          count={total}
           search={search}
           onSearchChange={changeSearch}
           filter={filter}
           onFilterChange={changeFilter}
         />
-
-        {visible.length === 0 ? (
-          <TransactionEmptyState filtered={ledger.length > 0} />
-        ) : (
-          <>
-            <TransactionTable rows={pageRows} />
-            {totalPages > 1 && (
-              <Group justify="space-between" mt="md">
-                <Text fz="sm" c="dimmed">
-                  Showing {(currentPage - 1) * PAGE_SIZE + 1}–
-                  {Math.min(currentPage * PAGE_SIZE, visible.length)} of {visible.length}
-                </Text>
-                <Pagination
-                  total={totalPages}
-                  value={currentPage}
-                  onChange={setPage}
-                  size="sm"
-                  radius="md"
-                />
-              </Group>
-            )}
-          </>
-        )}
+        <AppTable
+          data={rows}
+          columns={transactionColumns}
+          getRowId={(row) => row.id}
+          loading={list.isLoading}
+          fetching={list.isFetching}
+          error={list.error ? getErrorMessage(list.error, "Could not load transactions") : null}
+          emptyState={<TransactionEmptyState filtered={filtered} />}
+          minWidth={860}
+          pagination={
+            pagination && {
+              page: pagination.page,
+              totalPages: pagination.totalPages,
+              total,
+              pageSize: pagination.limit,
+              onChange: setPage,
+            }
+          }
+        />
       </Card>
     </Stack>
   );

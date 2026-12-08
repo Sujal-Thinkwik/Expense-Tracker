@@ -39,3 +39,21 @@ CREATE TABLE IF NOT EXISTS categories (
 
 CREATE INDEX IF NOT EXISTS categories_user_id_idx ON categories(user_id);
 
+-- Money in (CREDIT) or out (DEBIT), always filed under one of the user's categories.
+CREATE TABLE IF NOT EXISTS transactions (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  -- RESTRICT: a category can't be deleted while transactions use it.
+  category_id UUID NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+  type        transaction_type NOT NULL,
+  amount      NUMERIC(14, 2) NOT NULL CHECK (amount > 0),
+  date        DATE NOT NULL,
+  method      VARCHAR(10) NOT NULL DEFAULT 'UPI' CHECK (method IN ('CASH', 'BANK', 'UPI', 'CARD')),
+  note        VARCHAR(255),
+  created_at  TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- The list is always per user, newest first.
+CREATE INDEX IF NOT EXISTS transactions_user_id_date_idx ON transactions(user_id, date DESC, created_at DESC);
+CREATE INDEX IF NOT EXISTS transactions_category_id_idx ON transactions(category_id);

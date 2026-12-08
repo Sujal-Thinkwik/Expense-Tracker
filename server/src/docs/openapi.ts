@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { categorySchema } from "../validators/category.schema.js";
+import { transactionSchema } from "../validators/transaction.schema.js";
 
 /**
  * OpenAPI 3.1 description of the API, served by Swagger UI at /api-docs.
@@ -101,7 +102,8 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
   servers: [{ url: serverUrl }],
   tags: [
     { name: "Auth", description: "Sign up, sign in, refresh and logout" },
-    { name: "Categories", description: "Income and expense categories" },
+    { name: "Categories", description: "Credit and debit categories" },
+    { name: "Transactions", description: "Money in (credit) and out (debit)" },
   ],
   components: {
     securitySchemes: {
@@ -130,6 +132,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
               "REFRESH_FAILED",
               "NOT_FOUND",
               "DUPLICATE",
+              "CATEGORY_IN_USE",
               "TOO_MANY_REQUESTS",
               "INTERNAL_SERVER_ERROR",
             ],
@@ -219,6 +222,58 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
         },
       },
 
+      // ---- Transactions ----
+      TransactionInput: fromZod(transactionSchema, {
+        type: "CREDIT",
+        amount: 45000,
+        categoryId: "3f1c2b9e-8a4d-4c1e-9b7a-2d5e6f708192",
+        date: "2026-12-01",
+        method: "BANK",
+        note: "December salary",
+      }),
+      Transaction: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          type: ref("TransactionType"),
+          amount: { type: "number", example: 45000 },
+          date: { type: "string", format: "date", example: "2026-12-01" },
+          method: { type: "string", enum: ["CASH", "BANK", "UPI", "CARD"] },
+          note: { type: ["string", "null"] },
+          category: {
+            type: "object",
+            properties: {
+              id: { type: "string", format: "uuid" },
+              name: { type: "string", example: "Salary" },
+              color: { type: "string", example: "teal" },
+            },
+          },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
+      LedgerRow: {
+        allOf: [
+          ref("Transaction"),
+          {
+            type: "object",
+            properties: {
+              balance: {
+                type: "number",
+                example: 63771,
+                description: "Account balance right after this transaction (running total).",
+              },
+            },
+          },
+        ],
+      },
+      TransactionSummary: {
+        type: "object",
+        properties: {
+          credit: { type: "number", example: 99200, description: "Total money in." },
+          debit: { type: "number", example: 35429, description: "Total money out." },
+          balance: { type: "number", example: 63771, description: "credit − debit" },
+        },
+      },
     },
   },
   paths: {
@@ -344,6 +399,95 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             properties: { id: { type: "string", format: "uuid" } },
           }),
           404: fail("No such category for this user.", "Category not found", "NOT_FOUND"),
+          409: fail(
+            "The category still has transactions.",
+            "This category has transactions, so it can't be deleted",
+            "CATEGORY_IN_USE",
+          ),
+          ...authErrors,
+        },
+      },
+    },
+
+    // ------------------------------------------------------------ Transactions
+    "/transactions/summary": {
+      get: {
+        tags: ["Transactions"],
+        summary: "Totals for the summary cards",
+        description: "Total credit, total debit and balance across all your transactions.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Totals", ref("TransactionSummary")),
+          ...authErrors,
+        },
+      },
+    },
+    "/transactions": {
+      get: {
+        tags: ["Transactions"],
+        summary: "List your transactions (newest first)",
+        description:
+          "One page of transactions, each with the running `balance` after it. " +
+          "The balance is worked out over all your transactions, so it stays correct when filtering or searching. " +
+          "Invalid query values fall back to their defaults.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "type",
+            in: "query",
+            required: false,
+            description: "Only credits or only debits.",
+            schema: ref("TransactionType"),
+          },
+          {
+            name: "search",
+            in: "query",
+            required: false,
+            description: "Matches the category name or the note (case-insensitive).",
+            schema: { type: "string", maxLength: 100 },
+          },
+          { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 1, default: 1 } },
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            description: "Rows per page.",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 10 },
+          },
+        ],
+        responses: {
+          200: ok("A page of transactions", {
+            type: "object",
+            properties: {
+              items: { type: "array", items: ref("LedgerRow") },
+              pagination: {
+                type: "object",
+                properties: {
+                  page: { type: "integer", example: 1 },
+                  limit: { type: "integer", example: 10 },
+                  total: { type: "integer", example: 12 },
+                  totalPages: { type: "integer", example: 2 },
+                },
+              },
+            },
+          }),
+          ...authErrors,
+        },
+      },
+      post: {
+        tags: ["Transactions"],
+        summary: "Add a credit or debit",
+        description: "`categoryId` must be one of your categories, of the same type as the transaction.",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("TransactionInput"),
+        responses: {
+          201: ok("Transaction added", ref("Transaction")),
+          400: fail(
+            "Invalid field, or the category is missing or of the other type.",
+            "Choose a credit category",
+            "VALIDATION_ERROR",
+            { categoryId: "Choose a credit category" },
+          ),
           ...authErrors,
         },
       },

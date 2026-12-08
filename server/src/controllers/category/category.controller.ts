@@ -8,7 +8,7 @@ import {
   updateCategory,
 } from "../../services/category.service.js";
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { isUniqueViolation, parseBody } from "../../utils/validation.js";
+import { isForeignKeyViolation, isUniqueViolation, parseBody } from "../../utils/validation.js";
 import { categorySchema, transactionTypeSchema } from "../../validators/category.schema.js";
 
 const DUPLICATE_MESSAGE = "A category with this name and type already exists";
@@ -69,6 +69,21 @@ export const deleteCategoryController = async (req: Request<{ id: string }>, res
     return;
   }
 
-  await deleteCategory(existing.id);
+  try {
+    await deleteCategory(existing.id);
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      res
+        .status(409)
+        .json(
+          errorResponse(
+            "This category has transactions, so it can't be deleted",
+            "CATEGORY_IN_USE",
+          ),
+        );
+      return;
+    }
+    throw error;
+  }
   res.json(successResponse("Category deleted", { id: existing.id }));
 };

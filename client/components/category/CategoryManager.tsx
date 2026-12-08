@@ -2,20 +2,20 @@
 
 import PageHeading from "@/common/PageHeading";
 import { openConfirmModal } from "@/common/AppModal";
+import AppTable from "@/common/AppTable";
 import {
   useDeleteCategoryMutation,
   useGetCategoriesQuery,
 } from "@/services/category.service";
 import { getErrorMessage } from "@/services/getErrorMessage";
-import { Alert, Button, Card, Group, Stack } from "@mantine/core";
+import { Button, Card, Group, Stack } from "@mantine/core";
 import { useCallback, useMemo, useState } from "react";
 import { IoAdd } from "react-icons/io5";
 import { toast } from "sonner";
 import type { Category, CategoryFilter } from "./category.types";
 import { openCategoryForm } from "./form/CategoryForm";
 import CategoryEmptyState from "./list/CategoryEmptyState";
-import CategoryTable from "./list/CategoryTable";
-import CategoryTableSkeleton from "./list/CategoryTableSkeleton";
+import { getCategoryColumns } from "./list/categoryColumns";
 import CategoryToolbar from "./list/CategoryToolbar";
 
 /** Category page: heading, filter and the category table. */
@@ -29,7 +29,7 @@ const CategoryManager = () => {
     return filter === "ALL" ? all : all.filter((c) => c.type === filter);
   }, [categories, filter]);
 
-  // Stable (useCallback) so the memoised rows don't re-render.
+  // Stable (useCallback), so the columns below and the memoised rows stay the same.
   const confirmDelete = useCallback(
     (category: Category) =>
       openConfirmModal({
@@ -54,20 +54,9 @@ const CategoryManager = () => {
     [deleteCategory],
   );
 
-  const openAdd = () => openCategoryForm();
+  const columns = useMemo(() => getCategoryColumns(confirmDelete), [confirmDelete]);
 
-  const renderContent = () => {
-    if (error) {
-      return (
-        <Alert color="red" variant="light">
-          {getErrorMessage(error, "Could not load categories")}
-        </Alert>
-      );
-    }
-    if (isLoading) return <CategoryTableSkeleton />;
-    if (visible.length === 0) return <CategoryEmptyState onAdd={openAdd} />;
-    return <CategoryTable categories={visible} onDelete={confirmDelete} />;
-  };
+  const openAdd = () => openCategoryForm();
 
   return (
     <Stack gap="lg">
@@ -84,7 +73,15 @@ const CategoryManager = () => {
 
       <Card radius="lg" padding="lg">
         <CategoryToolbar count={visible.length} filter={filter} onFilterChange={setFilter} />
-        {renderContent()}
+        <AppTable
+          data={visible}
+          columns={columns}
+          getRowId={(category) => category.id}
+          loading={isLoading}
+          loadingRows={3}
+          error={error ? getErrorMessage(error, "Could not load categories") : null}
+          emptyState={<CategoryEmptyState onAdd={openAdd} />}
+        />
       </Card>
     </Stack>
   );

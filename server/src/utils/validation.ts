@@ -35,3 +35,13 @@ export function parseBody<T extends z.ZodType>(
 /** True for Postgres error 23505 "unique constraint failed". */
 export const isUniqueViolation = (error: unknown): boolean =>
   typeof error === "object" && error !== null && "code" in error && error.code === "23505";
+
+/**
+ * True when a row can't be deleted because others still point at it:
+ * Postgres 23503 (foreign key) or 23001 (ON DELETE RESTRICT).
+ */
+export const isForeignKeyViolation = (error: unknown): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  (error.code === "23503" || error.code === "23001");

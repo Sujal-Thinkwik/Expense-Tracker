@@ -15,6 +15,7 @@ export const PAYMENT_METHOD_OPTIONS = (Object.keys(PAYMENT_METHOD_LABEL) as Paym
   (value) => ({ value, label: PAYMENT_METHOD_LABEL[value] }),
 );
 
+/** A transaction as the API returns it. */
 export type Transaction = {
   id: string;
   type: TransactionType;
@@ -24,11 +25,30 @@ export type Transaction = {
   category: { id: string; name: string; color: string };
   method: PaymentMethod;
   note: string | null;
+  createdAt: string;
 };
 
 /** A transaction plus the account balance right after it. */
 export type LedgerRow = Transaction & { balance: number };
 
+export type TransactionSummary = { credit: number; debit: number; balance: number };
+
 export type TransactionFilter = "ALL" | TransactionType;
 
-export type TransactionInput = Omit<Transaction, "id">;
+/** Body of POST /transactions. */
+export type TransactionInput = {
+  type: TransactionType;
+  amount: number;
+  categoryId: string;
+  date: string;
+  method: PaymentMethod;
+  note: string | null;
+};
+
+/** Query of GET /transactions. */
+export type TransactionListParams = {
+  type?: TransactionType;
+  search?: string;
+  page: number;
+  limit: number;
+};

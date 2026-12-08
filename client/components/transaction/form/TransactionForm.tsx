@@ -1,7 +1,8 @@
 "use client";
 
 import { closeAppModal, openAppModal } from "@/common/AppModal";
-import { useGetCategoriesQuery } from "@/services/category.service";
+import { getErrorMessage } from "@/services/getErrorMessage";
+import { useCreateTransactionMutation } from "@/services/transaction.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Group, NumberInput, Select, SimpleGrid, Stack, Textarea } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
@@ -11,7 +12,6 @@ import { toast } from "sonner";
 import {
   PAYMENT_METHOD_OPTIONS,
   type PaymentMethod,
-  type TransactionInput,
   type TransactionType,
 } from "../transaction.types";
 import { todayISO } from "../transaction.utils";
@@ -27,19 +27,24 @@ const COPY: Record<TransactionType, { title: string; submit: string; color: stri
   DEBIT: { title: "Debit amount", submit: "Add debit", color: "red", toast: "Debit added" },
 };
 
+const FIELDS = ["amount", "categoryId", "date", "method", "note"] as const;
+
+/** The server's per-field messages, from a VALIDATION_ERROR response. */
+const fieldErrors = (error: unknown) =>
+  ((error as { data?: { details?: Record<string, string> } })?.data?.details ?? {});
+
 type TransactionFormProps = {
   type: TransactionType;
-  onSave: (input: TransactionInput) => void;
   onDone: () => void;
 };
 
 /** Form for one credit or debit. Shown in a modal via openTransactionForm(). */
-const TransactionForm = ({ type, onSave, onDone }: TransactionFormProps) => {
-  const { data: categories = [] } = useGetCategoriesQuery();
+const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
+  const [createTransaction, { isLoading }] = useCreateTransactionMutation();
   const copy = COPY[type];
   const today = todayISO();
 
-  const { control, handleSubmit, formState } = useForm<
+  const { control, handleSubmit, setError } = useForm<
     TransactionFormInput,
     unknown,
     TransactionFormValues
@@ -48,19 +53,19 @@ const TransactionForm = ({ type, onSave, onDone }: TransactionFormProps) => {
     defaultValues: { amount: "", categoryId: "", date: today, method: "UPI", note: "" },
   });
 
-  const onSubmit = (values: TransactionFormValues) => {
-    const category = categories.find((c) => c.id === values.categoryId);
-    if (!category) return;
-    onSave({
-      type,
-      amount: values.amount,
-      date: values.date,
-      method: values.method,
-      note: values.note || null,
-      category: { id: category.id, name: category.name, color: category.color },
-    });
-    toast.success(copy.toast);
-    onDone();
+  const onSubmit = async (values: TransactionFormValues) => {
+    try {
+      await createTransaction({ type, ...values, note: values.note || null }).unwrap();
+      toast.success(copy.toast);
+      onDone();
+    } catch (error) {
+      // Show the server's field messages under the matching inputs.
+      const details = fieldErrors(error);
+      for (const field of FIELDS) {
+        if (details[field]) setError(field, { message: details[field] });
+      }
+      toast.error(getErrorMessage(error, "Could not add the transaction"));
+    }
   };
 
   return (
@@ -154,7 +159,7 @@ const TransactionForm = ({ type, onSave, onDone }: TransactionFormProps) => {
           <Button variant="default" onClick={onDone}>
             Cancel
           </Button>
-          <Button type="submit" color={copy.color} loading={formState.isSubmitting}>
+          <Button type="submit" color={copy.color} loading={isLoading}>
             {copy.submit}
           </Button>
         </Group>
@@ -164,13 +169,10 @@ const TransactionForm = ({ type, onSave, onDone }: TransactionFormProps) => {
 };
 
 /** Opens the credit or debit form in the app modal. */
-export const openTransactionForm = (
-  type: TransactionType,
-  onSave: (input: TransactionInput) => void,
-) => {
+export const openTransactionForm = (type: TransactionType) => {
   const id = openAppModal({
     title: COPY[type].title,
-    children: <TransactionForm type={type} onSave={onSave} onDone={() => closeAppModal(id)} />,
+    children: <TransactionForm type={type} onDone={() => closeAppModal(id)} />,
   });
   return id;
 };

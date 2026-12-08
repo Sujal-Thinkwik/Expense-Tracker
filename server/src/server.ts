@@ -15,6 +15,7 @@ import { testConnection } from "./config/database.js";
 import { buildOpenApiSpec } from "./docs/openapi.js";
 import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
+import transactionRoutes from "./routes/transaction.routes.js";
 import { errorResponse } from "./utils/apiResponse.js";
 
 dotenv.config();
@@ -68,6 +69,7 @@ app.get("/health", (_req: Request, res: Response) => {
 // API routes
 app.use(`${apiPrefix}/auth`, authRoutes);
 app.use(`${apiPrefix}/categories`, categoryRoutes);
+app.use(`${apiPrefix}/transactions`, transactionRoutes);
 
 // Any unexpected error from a route ends up here and is returned as JSON.
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
