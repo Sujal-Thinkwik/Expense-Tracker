@@ -4,6 +4,7 @@ export type UserRecord = {
   lastName: string;
   email: string;
   password: string;
+  tokenVersion: number;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -22,6 +23,7 @@ export const USER_COLUMNS = `
   last_name  AS "lastName",
   email,
   password,
+  token_version AS "tokenVersion",
   created_at AS "createdAt",
   updated_at AS "updatedAt"
 `;

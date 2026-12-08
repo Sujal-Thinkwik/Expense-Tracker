@@ -3,6 +3,7 @@
 import ActivityStyleGuard from "@/common/ActivityStyleGuard";
 import Logo from "@/common/Logo";
 import LogoMark from "@/common/LogoMark";
+import LogoutNavItem from "@/components/auth/LogoutNavItem";
 import WebHeader from "@/components/header/WebHeader";
 import {
   ActionIcon,
@@ -29,9 +30,6 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [opened, { toggle, close }] = useDisclosure();
   const [collapsed, { toggle: toggleCollapsed }] = useDisclosure(false);
   const pathname = usePathname();
-
-  // The icon-only ("mini") navbar only applies on desktop. On mobile the
-  // navbar is a full-width drawer opened with the burger.
   const isMobile = useMediaQuery("(max-width: 48em)");
   const mini = collapsed && !isMobile;
 
@@ -128,6 +126,11 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 />
               </Tooltip>
             ))}
+          </Stack>
+
+          {/* Pinned to the bottom of the sidebar */}
+          <Stack gap="xs" mt="auto" pt="md" style={{ borderTop: "1px solid var(--mantine-color-gray-2)" }}>
+            <LogoutNavItem mini={mini} onOpen={close} />
           </Stack>
 
           {/* Collapse toggle, sitting half over the navbar's right border */}

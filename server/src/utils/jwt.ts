@@ -19,9 +19,11 @@ const getSecret = (key: string): string => {
   return secret;
 };
 
-export const generateAccessToken = (userId: string): string => {
+// tokenVersion ("ver") must match users.token_version, so logging out
+// (which increases it) makes every earlier token invalid.
+export const generateAccessToken = (userId: string, tokenVersion: number): string => {
   return jwt.sign(
-    { tokenType: "access" },
+    { tokenType: "access", ver: tokenVersion },
     getSecret("JWT_ACCESS_SECRET"),
     {
       subject: userId,
@@ -30,9 +32,9 @@ export const generateAccessToken = (userId: string): string => {
   );
 };
 
-export const generateRefreshToken = (userId: string): string => {
+export const generateRefreshToken = (userId: string, tokenVersion: number): string => {
   return jwt.sign(
-    { tokenType: "refresh" },
+    { tokenType: "refresh", ver: tokenVersion },
     getSecret("JWT_REFRESH_SECRET"),
     {
       subject: userId,

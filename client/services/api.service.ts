@@ -7,8 +7,9 @@ export const baseQuery = fetchBaseQuery({
     import.meta.env.NEXT_PUBLIC_API_BASE_URL ??
     "http://localhost:5000/api/v1",
   prepareHeaders: (headers, { getState }) => {
-    // Add auth mechanism to pass tokens to the header
-    const token = (getState as unknown as RootState)?.app?.auth?.token;
+    // Send the signed-in user's access token with every request.
+    // getState is a function: call it to read the current Redux state.
+    const token = (getState() as RootState)?.app?.auth?.token;
     if (token?.access) {
       headers.set("Authorization", `Bearer ${token.access}`);
     } else {

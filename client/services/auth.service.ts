@@ -76,7 +76,10 @@ const authApi = apiService.injectEndpoints({
         }
       },
     }),
+    logout: builder.mutation<ApiResponse<null>, void>({
+      query: () => ({ url: "/auth/logout", method: "POST" }),
+    }),
   }),
 });
 
-export const { useSignUpMutation, useSignInMutation } = authApi;
+export const { useSignUpMutation, useSignInMutation, useLogoutMutation } = authApi;

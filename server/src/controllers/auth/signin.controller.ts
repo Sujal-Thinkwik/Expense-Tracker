@@ -39,8 +39,8 @@ export const signinController = async (
       return;
     }
 
-    const accessToken = generateAccessToken(String(user.id));
-    const refreshToken = generateRefreshToken(String(user.id));
+    const accessToken = generateAccessToken(String(user.id), user.tokenVersion);
+    const refreshToken = generateRefreshToken(String(user.id), user.tokenVersion);
     const tokenExpiry = getTokenExpiry();
 
     res.status(200).json(

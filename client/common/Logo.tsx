@@ -3,7 +3,7 @@ import { Title, Text, Box } from "@mantine/core";
 interface LogoProps {
   withDescription?: boolean;
   align?: "left" | "center" | "right";
-  fz?: "xs" | "sm" | "md" | "lg" | "xl";
+  fz?: "xs" | "sm" | "md" | "lg" | "xl" | string;
 }
 
 const Logo:React.FC<LogoProps> = ({ withDescription=true, align="center",fz='md' }) => {
