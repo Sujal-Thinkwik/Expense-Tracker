@@ -1,0 +1,41 @@
+"use client";
+
+import { getErrorMessage } from "@/services/getErrorMessage";
+import { useGetDashboardQuery } from "@/services/dashboard.service";
+import { Alert, Grid, GridCol, Stack } from "@mantine/core";
+import IncomeExpenseChart from "./IncomeExpenseChart";
+import RecentExpenses from "./RecentExpenses";
+import SpendingByCategoryChart from "./SpendingByCategoryChart";
+import SummaryCard from "./SummaryCard";
+
+/** Loads GET /dashboard once for the year and hands each part its data. */
+const DashboardContent = ({ year }: { year: number }) => {
+  const { data, isLoading, error } = useGetDashboardQuery(year);
+
+  if (error) {
+    return (
+      <Alert color="red" variant="light">
+        {getErrorMessage(error, "Could not load the dashboard")}
+      </Alert>
+    );
+  }
+
+  return (
+    <Stack gap="lg">
+      <SummaryCard summary={data?.summary} loading={isLoading} />
+
+      <Grid gap="lg">
+        <GridCol span={{ base: 12, lg: 8 }}>
+          <IncomeExpenseChart monthly={data?.monthly} loading={isLoading} />
+        </GridCol>
+        <GridCol span={{ base: 12, lg: 4 }}>
+          <SpendingByCategoryChart byCategory={data?.byCategory} year={data?.year} loading={isLoading} />
+        </GridCol>
+      </Grid>
+
+      <RecentExpenses rows={data?.recent} loading={isLoading} />
+    </Stack>
+  );
+};
+
+export default DashboardContent;

@@ -1,9 +1,9 @@
 "use client";
 
 import { LineChart } from "@mantine/charts";
-import { Card, ColorSwatch, Group, Select, Text, Title } from "@mantine/core";
-import { useState } from "react";
-import { monthlyData } from "./dashboardData";
+import { Card, ColorSwatch, Group, Select, Skeleton, Text, Title } from "@mantine/core";
+import { useMemo, useState } from "react";
+import type { Dashboard } from "./dashboard.types";
 
 const ranges: Record<string, [number, number]> = {
   "Jan - Jul": [0, 7],
@@ -16,15 +16,30 @@ const series = [
   { name: "Expenses", color: "orange.6" },
 ];
 
-const IncomeExpenseChart = () => {
-  const [range, setRange] = useState("Jan - Jul");
+type IncomeExpenseChartProps = {
+  monthly?: Dashboard["monthly"];
+  loading: boolean;
+};
+
+/** Monthly income vs expenses for the selected year. */
+const IncomeExpenseChart = ({ monthly, loading }: IncomeExpenseChartProps) => {
+  const [range, setRange] = useState("Full year");
   const [start, end] = ranges[range];
+
+  // The API sends credit/debit; the chart labels them Income/Expenses.
+  const data = useMemo(
+    () =>
+      (monthly ?? [])
+        .slice(start, end)
+        .map((m) => ({ month: m.month, Income: m.credit, Expenses: m.debit })),
+    [monthly, start, end],
+  );
 
   return (
     <Card radius="lg" padding="lg" h="100%">
       <Group justify="space-between" mb="xs">
         <Title order={3} fw={600}>
-          Chart
+          Income vs expenses
         </Title>
         <Select
           data={Object.keys(ranges)}
@@ -54,24 +69,28 @@ const IncomeExpenseChart = () => {
         ))}
       </Group>
 
-      <LineChart
-        h={240}
-        data={monthlyData.slice(start, end)}
-        dataKey="month"
-        series={series}
-        curveType="natural"
-        withDots={false}
-        strokeWidth={2.5}
-        gridAxis="y"
-        tickLine="none"
-        strokeDasharray="5 5"
-        valueFormatter={(value) => `₹${(value / 1000).toFixed(1)}k`}
-        yAxisProps={{
-          tickFormatter: (value: number) => `${value / 1000}k`,
-          width: 40,
-        }}
-        activeDotProps={{ r: 5, strokeWidth: 2, fill: "#fff" }}
-      />
+      {loading ? (
+        <Skeleton h={240} radius="md" />
+      ) : (
+        <LineChart
+          h={240}
+          data={data}
+          dataKey="month"
+          series={series}
+          curveType="monotone"
+          withDots={false}
+          strokeWidth={2.5}
+          gridAxis="y"
+          tickLine="none"
+          strokeDasharray="5 5"
+          valueFormatter={(value) => `₹${(value / 1000).toFixed(1)}k`}
+          yAxisProps={{
+            tickFormatter: (value: number) => `${value / 1000}k`,
+            width: 40,
+          }}
+          activeDotProps={{ r: 5, strokeWidth: 2, fill: "#fff" }}
+        />
+      )}
     </Card>
   );
 };

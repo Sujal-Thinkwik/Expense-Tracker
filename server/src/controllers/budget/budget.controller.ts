@@ -2,13 +2,13 @@ import type { Request, Response } from "express";
 import { getUserId } from "../../middleware/auth.middleware.js";
 import {
   createBudget,
-  currentMonth,
   deleteBudget,
   findBudget,
   listBudgets,
   updateBudget,
 } from "../../services/budget.service.js";
 import { findCategory } from "../../services/category.service.js";
+import { currentMonth } from "../../utils/month.js";
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";
 import { isUniqueViolation, parseBody } from "../../utils/validation.js";
 import {

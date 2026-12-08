@@ -106,6 +106,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
     { name: "Auth", description: "Sign up, sign in, refresh and logout" },
     { name: "Categories", description: "Credit and debit categories" },
     { name: "Transactions", description: "Money in (credit) and out (debit)" },
+    { name: "Dashboard", description: "Everything the dashboard shows, in one call" },
     { name: "Budgets", description: "Monthly spending limits per debit category" },
     { name: "Settings", description: "Your profile and password" },
   ],
@@ -440,6 +441,80 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             "This category has transactions, so it can't be deleted",
             "CATEGORY_IN_USE",
           ),
+          ...authErrors,
+        },
+      },
+    },
+
+    // ------------------------------------------------------------ Dashboard
+    "/dashboard": {
+      get: {
+        tags: ["Dashboard"],
+        summary: "Dashboard data for a year",
+        description:
+          "Uses the same calculations as Transaction History and Budgets. " +
+          "`summary` is all-time (same as `GET /transactions/summary`) and `change` compares this month with last month " +
+          "(null when last month had nothing). `monthly` and `byCategory` cover the chosen year. " +
+          "`recent` is the latest 5 debits.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "year",
+            in: "query",
+            required: false,
+            description: "Leave out (or send anything invalid) for the current year.",
+            schema: { type: "integer", example: 2026 },
+          },
+        ],
+        responses: {
+          200: ok("Dashboard", {
+            type: "object",
+            properties: {
+              year: { type: "integer", example: 2026 },
+              summary: {
+                allOf: [
+                  ref("TransactionSummary"),
+                  {
+                    type: "object",
+                    properties: {
+                      change: {
+                        type: "object",
+                        description: "% change, this month vs last month.",
+                        properties: {
+                          credit: { type: ["integer", "null"], example: 20 },
+                          debit: { type: ["integer", "null"], example: -12 },
+                          balance: { type: ["integer", "null"], example: 8 },
+                        },
+                      },
+                    },
+                  },
+                ],
+              },
+              monthly: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    month: { type: "string", example: "Jan" },
+                    credit: { type: "number", example: 45000 },
+                    debit: { type: "number", example: 18500 },
+                  },
+                },
+              },
+              byCategory: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string", example: "Food" },
+                    color: { type: "string", example: "orange" },
+                    spent: { type: "number", example: 12400 },
+                  },
+                },
+              },
+              recent: { type: "array", items: ref("LedgerRow") },
+            },
+          }),
           ...authErrors,
         },
       },

@@ -1,109 +1,101 @@
 "use client";
 
 import AppTable, { type AppTableColumn, type RowId, type SortDirection } from "@/common/AppTable";
+import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
+import {
+  type LedgerRow,
+  PAYMENT_METHOD_LABEL,
+  type PaymentMethod,
+} from "@/components/transaction/transaction.types";
+import { formatCurrency, formatDate } from "@/components/transaction/transaction.utils";
 import { Badge, Button, Card, Group, Text, Title } from "@mantine/core";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { IoChevronForward } from "react-icons/io5";
-import {
-  type Classify,
-  type Expense,
-  type PayMethod,
-  formatCurrency,
-  recentExpenses,
-} from "./dashboardData";
+import { IoChevronForward, IoReceiptOutline } from "react-icons/io5";
 
-const payColor: Record<PayMethod, string> = {
-  Cash: "teal",
-  Credit: "red",
-  Bank: "yellow",
+const methodColor: Record<PaymentMethod, string> = {
+  CASH: "teal",
+  BANK: "yellow",
   UPI: "violet",
+  CARD: "red",
 };
 
-const classifyColor: Record<Classify, string> = {
-  Minimum: "yellow",
-  Standard: "green",
-  Waste: "red",
-  Essential: "primary",
-};
-
-const columns: AppTableColumn<Expense>[] = [
+const columns: AppTableColumn<LedgerRow>[] = [
   {
-    key: "name",
-    header: "Name",
-    render: (expense) => (
-      <Text fz="sm" fw={600}>
-        {expense.name}
+    key: "category",
+    header: "Category",
+    render: (row) => (
+      <Group gap="sm" wrap="nowrap">
+        <CategoryColorDot color={row.category.color} />
+        <Text fz="sm" fw={600}>
+          {row.category.name}
+        </Text>
+      </Group>
+    ),
+  },
+  {
+    key: "note",
+    header: "Note",
+    maxWidth: 220,
+    render: (row) => (
+      <Text fz="sm" c={row.note ? undefined : "dimmed"} lineClamp={1}>
+        {row.note || "—"}
       </Text>
     ),
   },
   {
-    key: "price",
-    header: "Price",
+    key: "amount",
+    header: "Amount",
     sortable: true,
     nowrap: true,
-    render: (expense) => (
-      <Text fz="sm" fw={600} ff="var(--font-geist-mono)">
-        {formatCurrency(expense.price)}
+    render: (row) => (
+      <Text fz="sm" fw={600} c="red.7">
+        {formatCurrency(row.amount)}
       </Text>
     ),
   },
   {
-    key: "pay",
+    key: "method",
     header: "Pay",
-    render: (expense) => (
-      <Badge variant="outline" color={payColor[expense.pay]} radius="xl" tt="none">
-        {expense.pay}
+    render: (row) => (
+      <Badge variant="outline" color={methodColor[row.method]} radius="xl" tt="none">
+        {PAYMENT_METHOD_LABEL[row.method]}
       </Badge>
     ),
   },
   {
-    key: "classify",
-    header: "Classify",
-    render: (expense) => (
-      <Badge variant="light" color={classifyColor[expense.classify]} radius="sm" tt="none">
-        {expense.classify}
-      </Badge>
-    ),
-  },
-  {
-    key: "time",
-    header: "Time",
+    key: "date",
+    header: "Date",
     nowrap: true,
-    render: (expense) => (
+    render: (row) => (
       <Text fz="sm" fw={600}>
-        {expense.time}
+        {formatDate(row.date)}
       </Text>
-    ),
-  },
-  {
-    key: "details",
-    header: "",
-    render: () => (
-      <Button variant="subtle" color="gray" size="compact-xs" rightSection={<IoChevronForward />}>
-        Details
-      </Button>
     ),
   },
 ];
 
-// Clicking Price cycles: unsorted -> high to low -> low to high -> unsorted.
+// Clicking Amount cycles: newest first -> high to low -> low to high -> newest first.
 const NEXT_SORT: Record<"none" | SortDirection, SortDirection | null> = {
   none: "desc",
   desc: "asc",
   asc: null,
 };
 
-const RecentExpenses = () => {
+type RecentExpensesProps = {
+  rows?: LedgerRow[];
+  loading: boolean;
+};
+
+/** The latest debits, with a link to the full Transaction History. */
+const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
   const [selected, setSelected] = useState<RowId[]>([]);
   const [sort, setSort] = useState<SortDirection | null>(null);
 
-  const rows = useMemo(() => {
-    if (!sort) return recentExpenses;
-    return [...recentExpenses].sort((a, b) =>
-      sort === "asc" ? a.price - b.price : b.price - a.price,
-    );
-  }, [sort]);
+  const sorted = useMemo(() => {
+    if (!sort) return rows;
+    return [...rows].sort((a, b) => (sort === "asc" ? a.amount - b.amount : b.amount - a.amount));
+  }, [rows, sort]);
 
   return (
     <Card radius="lg" padding="lg">
@@ -125,17 +117,26 @@ const RecentExpenses = () => {
       </Group>
 
       <AppTable
-        data={rows}
+        data={sorted}
         columns={columns}
-        getRowId={(expense) => expense.id}
-        getRowLabel={(expense) => expense.name}
-        minWidth={760}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => `${row.category.name} ${formatCurrency(row.amount)}`}
+        loading={loading}
+        minWidth={700}
         selection={{ selected, onChange: setSelected }}
         sort={{
-          key: sort ? "price" : null,
+          key: sort ? "amount" : null,
           direction: sort,
           onChange: () => setSort((s) => NEXT_SORT[s ?? "none"]),
         }}
+        emptyState={
+          <Group justify="center" gap="xs" py={30}>
+            <IoReceiptOutline size={20} color="var(--mantine-color-gray-5)" />
+            <Text fz="sm" c="dimmed">
+              No expenses yet
+            </Text>
+          </Group>
+        }
       />
 
       {selected.length > 0 && (
