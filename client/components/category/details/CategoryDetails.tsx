@@ -9,10 +9,19 @@ import CategoryColorDot from "../shared/CategoryColorDot";
 import CategoryTypeBadge from "../shared/CategoryTypeBadge";
 
 // Created once and reused; building a formatter per call is slow.
-const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
+const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 const formatDate = (value: string) => dateFormatter.format(new Date(value));
 
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const Field = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) => (
   <Stack gap={4}>
     <Text fz="xs" fw={600} c="dimmed" tt="uppercase">
       {label}
@@ -28,7 +37,11 @@ type CategoryDetailsProps = {
 };
 
 /** Read-only view of one category. Shown via openCategoryDetails(). */
-const CategoryDetails: React.FC<CategoryDetailsProps> = ({ category, onClose, onEdit }) => (
+const CategoryDetails: React.FC<CategoryDetailsProps> = ({
+  category,
+  onClose,
+  onEdit,
+}) => (
   <Stack gap="md">
     <Group gap="sm" wrap="nowrap">
       <CategoryColorDot color={category.color} size={18} />
@@ -39,7 +52,11 @@ const CategoryDetails: React.FC<CategoryDetailsProps> = ({ category, onClose, on
     </Group>
 
     <Field label="Description">
-      <Text fz="sm" c={category.description ? undefined : "dimmed"} style={{ whiteSpace: "pre-wrap" }}>
+      <Text
+        fz="sm"
+        c={category.description ? undefined : "dimmed"}
+        style={{ wordBreak: "break-word" }}
+      >
         {category.description || "No description"}
       </Text>
     </Field>

@@ -24,6 +24,14 @@ export const openAppModal = ({ title, children, size = "md", modalId }: OpenAppM
     withCloseButton: Boolean(title),
     size,
     children,
+    styles: {
+     header:{
+      backgroundColor: "#f5f5f5",
+     },
+     body: {
+      paddingTop: "15px",
+     }
+    }
   });
   return id;
 };
