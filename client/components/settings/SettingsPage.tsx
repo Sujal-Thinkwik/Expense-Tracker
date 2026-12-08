@@ -1,0 +1,74 @@
+"use client";
+
+import PageHeading from "@/common/PageHeading";
+import { useAppSelector } from "@/store";
+import { Skeleton, Tabs } from "@mantine/core";
+import { useMounted } from "@mantine/hooks";
+import { IoKeyOutline, IoPersonOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
+import ChangePasswordForm from "./ChangePasswordForm";
+import ProfileForm from "./ProfileForm";
+import SecurityPanel from "./SecurityPanel";
+import SettingsSection from "./SettingsSection";
+
+/** Settings: Profile, Change password and Security tabs. */
+const SettingsPage = () => {
+  // The user is restored from localStorage, which only exists in the browser,
+  // so wait until mounted (same as the header) to avoid a hydration mismatch.
+  const mounted = useMounted();
+  const user = useAppSelector((state) => state.app.auth.user);
+
+  return (
+    <>
+      <PageHeading
+        title="Settings"
+        description="Manage your profile and account security."
+        breadcrumbs={[{ label: "Settings" }]}
+      />
+
+      <Tabs defaultValue="profile" variant="pills" radius="md" mt="lg">
+        <Tabs.List mb="lg">
+          <Tabs.Tab value="profile" leftSection={<IoPersonOutline size={16} />}>
+            Profile
+          </Tabs.Tab>
+          <Tabs.Tab value="password" leftSection={<IoKeyOutline size={16} />}>
+            Change password
+          </Tabs.Tab>
+          <Tabs.Tab value="security" leftSection={<IoShieldCheckmarkOutline size={16} />}>
+            Security
+          </Tabs.Tab>
+        </Tabs.List>
+
+        <Tabs.Panel value="profile">
+          <SettingsSection
+            title="Profile"
+            description="Your name as it appears across the app."
+            illustration="/illustrations/profile.svg"
+          >
+            {mounted && user ? (
+              // key: start the form fresh if a different user signs in.
+              <ProfileForm key={user.id} user={user} />
+            ) : (
+              <Skeleton h={220} radius="md" />
+            )}
+          </SettingsSection>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="password">
+          <SettingsSection
+            title="Change password"
+            description="Use a strong password you don't use anywhere else."
+            illustration="/illustrations/password.svg"
+          >
+            <ChangePasswordForm />
+          </SettingsSection>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="security">
+          <SecurityPanel />
+        </Tabs.Panel>
+      </Tabs>
+    </>
+  );
+};
+
+export default SettingsPage;

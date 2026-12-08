@@ -8,7 +8,7 @@ export type IAuthToken = {
 };
 
 export type IUserProfile = {
-  readonly id: number;
+  readonly id: string;
   readonly firstName: string;
   readonly lastName: string;
   readonly email: string;

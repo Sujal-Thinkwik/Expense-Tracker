@@ -12,6 +12,7 @@ import {
   Burger,
   Center,
   CloseButton,
+  Divider,
   Group,
   NavLink,
   Stack,
@@ -82,49 +83,53 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             />
           </Group>
 
-          <Stack gap="xs" mt="lg">
-            <Text
-              fw={700}
-              size="xs"
-              c="gray.5"
-              tt="uppercase"
-              ta={mini ? "center" : "left"}
-            >
-              {mini ? "Menu" : "Navigation"}
-            </Text>
+          <Stack gap="md" mt="lg">
+            {navItems.map((group, index) => (
+              <Stack key={group.label ?? index} gap="xs">
+                {/* Group heading; the collapsed sidebar shows a thin line instead. */}
+                {group.label &&
+                  (mini ? (
+                    <Divider color="gray.2" mx="xs" />
+                  ) : (
+                    <Text fw={700} size="xs" c="gray.5" tt="uppercase" >
+                      {group.label}
+                    </Text>
+                  ))}
 
-            {navItems.map((item) => (
-              <Tooltip
-                key={item.href}
-                label={item.label}
-                position="right"
-                withArrow
-                disabled={!mini}
-              >
-                <NavLink
-                  component={Link}
-                  href={item.href}
-                  label={mini ? undefined : item.label}
-                  aria-label={item.label}
-                  // Close the mobile menu after choosing a page.
-                  onClick={close}
-                  leftSection={<item.icon size={mini ? 20 : 18} />}
-                  active={pathname === item.href}
-                  variant={pathname === item.href ? "light" : "subtle"}
-                  color="primary"
-                  fw={600}
-                  style={{ borderRadius: "10px" }}
-                  styles={
-                    mini
-                      ? {
-                          root: { justifyContent: "center" },
-                          section: { marginInlineEnd: 0 },
-                          body: { display: "none" },
-                        }
-                      : undefined
-                  }
-                />
-              </Tooltip>
+                {group.children.map((item) => (
+                  <Tooltip
+                    key={item.href}
+                    label={item.label}
+                    position="right"
+                    withArrow
+                    disabled={!mini}
+                  >
+                    <NavLink
+                      component={Link}
+                      href={item.href}
+                      label={mini ? undefined : item.label}
+                      aria-label={item.label}
+                      // Close the mobile menu after choosing a page.
+                      onClick={close}
+                      leftSection={<item.icon size={mini ? 20 : 18} />}
+                      active={pathname === item.href}
+                      variant={pathname === item.href ? "light" : "subtle"}
+                      color="primary"
+                      fw={600}
+                      style={{ borderRadius: "10px" }}
+                      styles={
+                        mini
+                          ? {
+                              root: { justifyContent: "center" },
+                              section: { marginInlineEnd: 0 },
+                              body: { display: "none" },
+                            }
+                          : undefined
+                      }
+                    />
+                  </Tooltip>
+                ))}
+              </Stack>
             ))}
           </Stack>
 

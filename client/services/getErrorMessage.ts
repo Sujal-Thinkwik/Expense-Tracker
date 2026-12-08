@@ -6,3 +6,7 @@ export const getErrorMessage = (error: unknown, fallback = "Something went wrong
   }
   return error instanceof Error ? error.message : fallback;
 };
+
+/** The server's per-field messages from a VALIDATION_ERROR, e.g. { amount: "Must be > 0" }. */
+export const getFieldErrors = (error: unknown): Record<string, string> =>
+  (error as { data?: { details?: Record<string, string> } })?.data?.details ?? {};

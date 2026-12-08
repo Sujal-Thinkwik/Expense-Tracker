@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { categorySchema } from "../validators/category.schema.js";
 import { transactionSchema } from "../validators/transaction.schema.js";
+import { changePasswordSchema, profileSchema } from "../validators/user.schema.js";
 
 /**
  * OpenAPI 3.1 description of the API, served by Swagger UI at /api-docs.
@@ -104,6 +105,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
     { name: "Auth", description: "Sign up, sign in, refresh and logout" },
     { name: "Categories", description: "Credit and debit categories" },
     { name: "Transactions", description: "Money in (credit) and out (debit)" },
+    { name: "Settings", description: "Your profile and password" },
   ],
   components: {
     securitySchemes: {
@@ -201,6 +203,14 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
           tokenExpiry: { type: "integer", description: "Access token lifetime in seconds.", example: 900 },
         },
       },
+
+      // ---- Settings ----
+      ProfileInput: fromZod(profileSchema, { firstName: "Asha", lastName: "Patel" }),
+      ChangePasswordInput: fromZod(changePasswordSchema, {
+        currentPassword: "password123",
+        newPassword: "newPassword456",
+        confirmPassword: "newPassword456",
+      }),
 
       // ---- Categories ----
       CategoryInput: fromZod(categorySchema, {
@@ -404,6 +414,75 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             "This category has transactions, so it can't be deleted",
             "CATEGORY_IN_USE",
           ),
+          ...authErrors,
+        },
+      },
+    },
+
+    // ------------------------------------------------------------ Settings
+    "/users/me": {
+      get: {
+        tags: ["Settings"],
+        summary: "Your profile",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Profile", ref("User")),
+          ...authErrors,
+        },
+      },
+      put: {
+        tags: ["Settings"],
+        summary: "Change your first and last name",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("ProfileInput"),
+        responses: {
+          200: ok("Profile updated", ref("User")),
+          400: fail(
+            "Invalid name.",
+            "First name must be at least 2 characters",
+            "VALIDATION_ERROR",
+            { firstName: "First name must be at least 2 characters" },
+          ),
+          ...authErrors,
+        },
+      },
+    },
+    "/users/me/password": {
+      put: {
+        tags: ["Settings"],
+        summary: "Change your password",
+        description:
+          "Signs out every other device. Returns new tokens for this device; replace the old ones with them.",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("ChangePasswordInput"),
+        responses: {
+          200: ok("Password changed", {
+            type: "object",
+            properties: { token: ref("TokenPair") },
+          }),
+          400: fail(
+            "Wrong current password, or the new one is too short, the same, or not confirmed.",
+            "Current password is incorrect",
+            "VALIDATION_ERROR",
+            { currentPassword: "Current password is incorrect" },
+          ),
+          ...authErrors,
+        },
+      },
+    },
+
+    "/users/me/sign-out-others": {
+      post: {
+        tags: ["Settings"],
+        summary: "Sign out of all other devices",
+        description:
+          "Every other device's tokens stop working. Returns new tokens for this device; replace the old ones with them.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Other devices signed out", {
+            type: "object",
+            properties: { token: ref("TokenPair") },
+          }),
           ...authErrors,
         },
       },

@@ -1,7 +1,7 @@
 "use client";
 
 import { closeAppModal, openAppModal } from "@/common/AppModal";
-import { getErrorMessage } from "@/services/getErrorMessage";
+import { getErrorMessage, getFieldErrors } from "@/services/getErrorMessage";
 import { useCreateTransactionMutation } from "@/services/transaction.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Group, NumberInput, Select, SimpleGrid, Stack, Textarea } from "@mantine/core";
@@ -29,9 +29,6 @@ const COPY: Record<TransactionType, { title: string; submit: string; color: stri
 
 const FIELDS = ["amount", "categoryId", "date", "method", "note"] as const;
 
-/** The server's per-field messages, from a VALIDATION_ERROR response. */
-const fieldErrors = (error: unknown) =>
-  ((error as { data?: { details?: Record<string, string> } })?.data?.details ?? {});
 
 type TransactionFormProps = {
   type: TransactionType;
@@ -60,7 +57,7 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
       onDone();
     } catch (error) {
       // Show the server's field messages under the matching inputs.
-      const details = fieldErrors(error);
+      const details = getFieldErrors(error);
       for (const field of FIELDS) {
         if (details[field]) setError(field, { message: details[field] });
       }

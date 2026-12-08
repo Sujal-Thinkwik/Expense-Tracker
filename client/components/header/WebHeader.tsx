@@ -1,13 +1,8 @@
-import {
-  ActionIcon,
-  Avatar,
-  Button,
-  Flex,
-  Group,
-  Indicator,
-  TextInput,
-} from "@mantine/core";
-import { IoAddCircleOutline, IoNotificationsOutline, IoSearch } from "react-icons/io5";
+"use client";
+
+import { openTransactionForm } from "@/components/transaction/form/TransactionForm";
+import { Avatar, Box, Button, Flex, Group, Text, TextInput } from "@mantine/core";
+import { IoAddCircleOutline, IoSearch } from "react-icons/io5";
 import { useAppSelector } from "@/store";
 import { useMounted } from "@mantine/hooks";
 
@@ -37,21 +32,25 @@ const WebHeader = () => {
           variant="outline"
           radius="md"
           leftSection={<IoAddCircleOutline size={18} />}
+          // "Add money" = record a credit; opens the same form as Transaction History.
+          onClick={() => openTransactionForm("CREDIT")}
         >
           Add money
         </Button>
-        <Indicator color="orange" size={8} offset={6} processing>
-          <ActionIcon
-            size="xl"
-            variant="subtle"
-            color="gray"
-            radius="xl"
-            aria-label="Notifications"
-          >
-            <IoNotificationsOutline size={22} />
-          </ActionIcon>
-        </Indicator>
-        <Avatar color="primary">{initials}</Avatar>
+        <Group gap="sm" wrap="nowrap">
+          <Avatar color="primary">{initials}</Avatar>
+          {/* Name and email next to the avatar; hidden on phones to save space. */}
+          {userInfo && (
+            <Box visibleFrom="sm" maw={180}>
+              <Text fz="sm" fw={700} lh={1.3} truncate="end">
+                {userInfo.firstName} {userInfo.lastName}
+              </Text>
+              <Text fz="xs" c="dimmed" lh={1.3} truncate="end">
+                {userInfo.email}
+              </Text>
+            </Box>
+          )}
+        </Group>
       </Group>
     </Flex>
   );
