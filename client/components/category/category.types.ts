@@ -38,7 +38,6 @@ export type Category = {
   type: TransactionType;
   color: string;
   description: string | null;
-  usageCount: number;
   createdAt: string;
   updatedAt: string;
 };

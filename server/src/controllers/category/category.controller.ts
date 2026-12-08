@@ -49,20 +49,6 @@ export const updateCategoryController = async (req: Request<{ id: string }>, res
     return;
   }
 
-  // Entries must keep the same type as their category.
-  const { usageCount } = existing;
-  if (data.type !== existing.type && usageCount > 0) {
-    res
-      .status(409)
-      .json(
-        errorResponse(
-          `This category is used by ${usageCount} entr${usageCount === 1 ? "y" : "ies"}, so its type cannot be changed`,
-          "CATEGORY_IN_USE",
-        ),
-      );
-    return;
-  }
-
   try {
     const category = await updateCategory(existing.id, data);
     res.json(successResponse("Category updated", category));
@@ -80,19 +66,6 @@ export const deleteCategoryController = async (req: Request<{ id: string }>, res
   const existing = await findCategory(getUserId(res), req.params.id);
   if (!existing) {
     res.status(404).json(errorResponse("Category not found", "NOT_FOUND"));
-    return;
-  }
-
-  const { usageCount } = existing;
-  if (usageCount > 0) {
-    res
-      .status(409)
-      .json(
-        errorResponse(
-          `This category is used by ${usageCount} entr${usageCount === 1 ? "y" : "ies"}. Move or delete them first.`,
-          "CATEGORY_IN_USE",
-        ),
-      );
     return;
   }
 

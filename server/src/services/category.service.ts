@@ -6,12 +6,7 @@ import {
 } from "../models/category.model.js";
 import type { CategoryInput } from "../validators/category.schema.js";
 
-// Each category with the number of fixed entries that use it.
-const SELECT_CATEGORY = `
-  SELECT ${CATEGORY_COLUMNS},
-    (SELECT COUNT(*)::int FROM recurring_entries r WHERE r.category_id = c.id) AS "usageCount"
-  FROM categories c
-`;
+const SELECT_CATEGORY = `SELECT ${CATEGORY_COLUMNS} FROM categories c`;
 
 export async function listCategories(userId: string, type?: TransactionType) {
   const result = type
@@ -38,7 +33,7 @@ export async function createCategory(userId: string, data: CategoryInput) {
   const result = await query<CategoryRecord>(
     `INSERT INTO categories AS c (user_id, name, type, color, description)
      VALUES ($1, $2, $3, $4, $5)
-     RETURNING ${CATEGORY_COLUMNS}, 0 AS "usageCount"`,
+     RETURNING ${CATEGORY_COLUMNS}`,
     [userId, data.name, data.type, data.color, data.description],
   );
   return result.rows[0];

@@ -130,7 +130,6 @@ const CategoryManager = () => {
                   <Table.Th>Name</Table.Th>
                   <Table.Th>Type</Table.Th>
                   <Table.Th>Description</Table.Th>
-                  <Table.Th>Used by</Table.Th>
                   <Table.Th w={90} />
                 </Table.Tr>
               </Table.Thead>
@@ -165,11 +164,6 @@ const CategoryManager = () => {
                       </Text>
                     </Table.Td>
                     <Table.Td>
-                      <Text fz="sm" c="dimmed">
-                        {category.usageCount} {category.usageCount === 1 ? "entry" : "entries"}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
                       <Group gap={4} justify="flex-end" wrap="nowrap">
                         <Tooltip label="Edit" withArrow>
                           <ActionIcon
@@ -181,19 +175,11 @@ const CategoryManager = () => {
                             <IoCreateOutline size={18} />
                           </ActionIcon>
                         </Tooltip>
-                        <Tooltip
-                          label={
-                            category.usageCount > 0
-                              ? "In use — remove its entries first"
-                              : "Delete"
-                          }
-                          withArrow
-                        >
+                        <Tooltip label="Delete" withArrow>
                           <ActionIcon
                             variant="subtle"
                             color="red"
                             onClick={() => setDeleting(category)}
-                            disabled={category.usageCount > 0}
                             aria-label={`Delete ${category.name}`}
                           >
                             <IoTrashOutline size={18} />

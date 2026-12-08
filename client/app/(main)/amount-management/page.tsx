@@ -1,12 +1,12 @@
-import PageSkeleton from "@/common/PageSkeleton";
-import RecurringManager from "@/components/amount-management/RecurringManager";
-import { Suspense } from "react";
+import PageHeading from "@/common/PageHeading";
 
 const AmountManagementPage = () => {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <RecurringManager />
-    </Suspense>
+    <PageHeading
+      title="Amount Management"
+      description="Add money and record your expenses."
+      breadcrumbs={[{ label: "Amount Management" }]}
+    />
   );
 };
 

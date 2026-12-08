@@ -9,11 +9,12 @@ import express, {
 } from "express";
 
 import rateLimit from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
 
 import { testConnection } from "./config/database.js";
+import { buildOpenApiSpec } from "./docs/openapi.js";
 import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
-import recurringRoutes from "./routes/recurring.routes.js";
 import { errorResponse } from "./utils/apiResponse.js";
 
 dotenv.config();
@@ -39,6 +40,23 @@ const version = process.env.URL_VERSION ?? "v1";
 const apiPrefix = `/api/${version}`;
 
 app.use(cors());
+
+// API docs (Swagger UI). Mounted before the rate limiter so loading the
+// docs page doesn't use up the request limit.
+const openApiSpec = buildOpenApiSpec(`${baseUrl}${apiPrefix}`);
+app.get("/api-docs.json", (_req: Request, res: Response) => {
+  res.json(openApiSpec);
+});
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(openApiSpec, {
+    customSiteTitle: "Expense Tracker API",
+    // Keep the token you paste into "Authorize" after a page reload.
+    swaggerOptions: { persistAuthorization: true },
+  }),
+);
+
 app.use(express.json());
 app.use(rateLimiter);
 
@@ -50,7 +68,6 @@ app.get("/health", (_req: Request, res: Response) => {
 // API routes
 app.use(`${apiPrefix}/auth`, authRoutes);
 app.use(`${apiPrefix}/categories`, categoryRoutes);
-app.use(`${apiPrefix}/recurring-entries`, recurringRoutes);
 
 // Any unexpected error from a route ends up here and is returned as JSON.
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
@@ -87,6 +104,7 @@ const startServer = async (): Promise<void> => {
     app.listen(port, () => {
       console.log(`Server running at ${baseUrl}`);
       console.log(`API endpoint: ${baseUrl}${apiPrefix}`);
+      console.log(`API docs:     ${baseUrl}/api-docs`);
     });
     
   } catch (error) {

@@ -106,21 +106,13 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
             name="type"
             control={control}
             render={({ field }) => (
-              <Input.Wrapper
-                label="Type"
-                description={
-                  isEdit && category?.usageCount
-                    ? "Can't be changed while entries use this category"
-                    : undefined
-                }
-              >
+              <Input.Wrapper label="Type">
                 <SegmentedControl
                   fullWidth
                   mt={6}
                   data={TYPE_OPTIONS}
                   value={field.value}
                   onChange={field.onChange}
-                  disabled={Boolean(isEdit && category?.usageCount)}
                   color={field.value === "CREDIT" ? "teal" : "red"}
                 />
               </Input.Wrapper>

@@ -1,0 +1,352 @@
+import { z } from "zod";
+import { categorySchema } from "../validators/category.schema.js";
+
+/**
+ * OpenAPI 3.1 description of the API, served by Swagger UI at /api-docs.
+ *
+ * Category request bodies are generated from the same zod schemas the controllers validate with, so the docs can't drift
+ * from the real rules. When you add a route, add it to `paths` below.
+ */
+
+/** zod schema -> OpenAPI schema (drops the $schema key and long regexes). */
+const fromZod = (schema: z.ZodType, example: Record<string, unknown>) => {
+  const json = z.toJSONSchema(schema, { io: "input", unrepresentable: "any" }) as {
+    $schema?: string;
+    properties?: Record<string, { format?: string; pattern?: string }>;
+  };
+  delete json.$schema;
+  // "format: uuid/date" already says it; the generated regex is just noise.
+  for (const property of Object.values(json.properties ?? {})) {
+    if (property.format) delete property.pattern;
+  }
+  return { ...json, example };
+};
+
+const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+
+/** The { success, message, data } envelope every success response uses. */
+const ok = (description: string, data: object) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        required: ["success", "message", "data"],
+        properties: {
+          success: { type: "boolean", const: true },
+          message: { type: "string" },
+          data,
+        },
+      },
+    },
+  },
+});
+
+/** An error response, with an example of the body. */
+const fail = (description: string, message: string, error?: string, details?: object) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: ref("Error"),
+      example: { success: false, message, ...(error ? { error } : {}), ...(details ? { details } : {}) },
+    },
+  },
+});
+
+const jsonBody = (schemaName: string) => ({
+  required: true,
+  content: { "application/json": { schema: ref(schemaName) } },
+});
+
+const idParam = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "UUID of the item. Anything that isn't a UUID returns 404.",
+  schema: { type: "string", format: "uuid" },
+};
+
+// Responses shared by every protected route.
+const authErrors = {
+  401: fail(
+    "Missing, invalid or expired access token, or the user has logged out. " +
+      "On `TOKEN_EXPIRED`, call `POST /auth/refresh` and retry.",
+    "Session expired, please sign in again",
+    "TOKEN_EXPIRED",
+  ),
+  429: fail("Too many requests (100 per 15 minutes per IP).", "Too many requests from this IP, please try again later.", "TOO_MANY_REQUESTS"),
+  500: fail("Unexpected server error.", "Something went wrong", "INTERNAL_SERVER_ERROR"),
+};
+
+const validationError = fail(
+  "The body failed validation; `details` lists each field's problem.",
+  "Name must be at least 2 characters",
+  "VALIDATION_ERROR",
+  { name: "Name must be at least 2 characters" },
+);
+
+export const buildOpenApiSpec = (serverUrl: string) => ({
+  openapi: "3.1.0",
+  info: {
+    title: "Expense Tracker API",
+    version: "1.0.0",
+    description:
+      "REST API for the Expense Tracker app.\n\n" +
+      "**How to try protected routes:**\n" +
+      "1. `POST /auth/signin` with your email and password.\n" +
+      "2. Copy `data.token.accessToken` from the response.\n" +
+      "3. Click **Authorize** (top right), paste the token, and click Authorize.\n\n" +
+      "Access tokens last 15 minutes; refresh tokens last 7 days.",
+  },
+  servers: [{ url: serverUrl }],
+  tags: [
+    { name: "Auth", description: "Sign up, sign in, refresh and logout" },
+    { name: "Categories", description: "Income and expense categories" },
+  ],
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+        description: "The `accessToken` from `POST /auth/signin` or `POST /auth/refresh`.",
+      },
+    },
+    schemas: {
+      Error: {
+        type: "object",
+        required: ["success", "message"],
+        properties: {
+          success: { type: "boolean", const: false },
+          message: { type: "string", description: "Human-readable explanation." },
+          error: {
+            type: "string",
+            description: "Machine-readable code",
+            enum: [
+              "VALIDATION_ERROR",
+              "UNAUTHORIZED",
+              "TOKEN_EXPIRED",
+              "SESSION_ENDED",
+              "REFRESH_FAILED",
+              "NOT_FOUND",
+              "DUPLICATE",
+              "TOO_MANY_REQUESTS",
+              "INTERNAL_SERVER_ERROR",
+            ],
+          },
+          details: {
+            type: "object",
+            additionalProperties: { type: "string" },
+            description: "For validation errors: field name → problem.",
+          },
+        },
+      },
+      TransactionType: {
+        type: "string",
+        enum: ["CREDIT", "DEBIT"],
+        description: "`CREDIT` = income (money in), `DEBIT` = expense (money out).",
+      },
+
+      // ---- Auth ----
+      SignupInput: {
+        type: "object",
+        required: ["firstName", "lastName", "email", "password", "confirmPassword"],
+        properties: {
+          firstName: { type: "string", minLength: 2 },
+          lastName: { type: "string", minLength: 2 },
+          email: { type: "string", format: "email" },
+          password: { type: "string", minLength: 8 },
+          confirmPassword: { type: "string", description: "Must equal `password`." },
+        },
+        example: {
+          firstName: "Asha",
+          lastName: "Patel",
+          email: "asha@example.com",
+          password: "password123",
+          confirmPassword: "password123",
+        },
+      },
+      SigninInput: {
+        type: "object",
+        required: ["email", "password"],
+        properties: {
+          email: { type: "string", format: "email" },
+          password: { type: "string" },
+        },
+        example: { email: "asha@example.com", password: "password123" },
+      },
+      RefreshInput: {
+        type: "object",
+        required: ["refreshToken"],
+        properties: { refreshToken: { type: "string", description: "From sign-in or a previous refresh." } },
+      },
+      User: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          firstName: { type: "string" },
+          lastName: { type: "string" },
+          email: { type: "string", format: "email" },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
+      TokenPair: {
+        type: "object",
+        properties: {
+          accessToken: { type: "string", description: "Send as `Authorization: Bearer <token>`." },
+          refreshToken: { type: "string", description: "Send to `POST /auth/refresh` when the access token expires." },
+          tokenExpiry: { type: "integer", description: "Access token lifetime in seconds.", example: 900 },
+        },
+      },
+
+      // ---- Categories ----
+      CategoryInput: fromZod(categorySchema, {
+        name: "Rent",
+        type: "DEBIT",
+        color: "red",
+        description: "House rent",
+      }),
+      Category: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          name: { type: "string", example: "Rent" },
+          type: ref("TransactionType"),
+          color: { type: "string", example: "red", description: "A Mantine colour name." },
+          description: { type: ["string", "null"] },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+
+    },
+  },
+  paths: {
+    // ------------------------------------------------------------ Auth
+    "/auth/signup": {
+      post: {
+        tags: ["Auth"],
+        summary: "Create an account",
+        requestBody: jsonBody("SignupInput"),
+        responses: {
+          201: ok("Account created", ref("User")),
+          400: fail("Missing or invalid field.", "Passwords do not match"),
+          409: fail("Email already registered.", "User with this email already exists"),
+          500: authErrors[500],
+        },
+      },
+    },
+    "/auth/signin": {
+      post: {
+        tags: ["Auth"],
+        summary: "Sign in and get tokens",
+        requestBody: jsonBody("SigninInput"),
+        responses: {
+          200: ok("Signed in", {
+            type: "object",
+            properties: { user: ref("User"), token: ref("TokenPair") },
+          }),
+          400: fail("Email or password missing.", "Email and password are required"),
+          401: fail("Wrong password.", "Invalid credentials"),
+          404: fail("No account with this email.", "User not found"),
+          500: authErrors[500],
+        },
+      },
+    },
+    "/auth/refresh": {
+      post: {
+        tags: ["Auth"],
+        summary: "Swap a refresh token for a new token pair",
+        description: "Call this when a request fails with `TOKEN_EXPIRED`, then retry the request.",
+        requestBody: jsonBody("RefreshInput"),
+        responses: {
+          200: ok("New tokens", {
+            type: "object",
+            properties: { token: ref("TokenPair") },
+          }),
+          400: fail("refreshToken missing.", "Invalid input: expected string, received undefined", "VALIDATION_ERROR"),
+          401: fail(
+            "Refresh token expired, invalid, or the user has logged out since it was issued.",
+            "Session expired, please sign in again",
+            "REFRESH_FAILED",
+          ),
+        },
+      },
+    },
+    "/auth/logout": {
+      post: {
+        tags: ["Auth"],
+        summary: "Log out everywhere",
+        description: "Invalidates every access and refresh token this user currently holds, on all devices.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Logged out", { type: "null" }),
+          ...authErrors,
+        },
+      },
+    },
+
+    // ------------------------------------------------------------ Categories
+    "/categories": {
+      get: {
+        tags: ["Categories"],
+        summary: "List your categories",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "type",
+            in: "query",
+            required: false,
+            description: "Only return income (`CREDIT`) or expense (`DEBIT`) categories.",
+            schema: ref("TransactionType"),
+          },
+        ],
+        responses: {
+          200: ok("Categories, sorted by type then name", { type: "array", items: ref("Category") }),
+          ...authErrors,
+        },
+      },
+      post: {
+        tags: ["Categories"],
+        summary: "Create a category",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("CategoryInput"),
+        responses: {
+          201: ok("Category created", ref("Category")),
+          400: validationError,
+          409: fail("You already have a category with this name and type.", "A category with this name and type already exists", "DUPLICATE"),
+          ...authErrors,
+        },
+      },
+    },
+    "/categories/{id}": {
+      parameters: [idParam],
+      put: {
+        tags: ["Categories"],
+        summary: "Update a category",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("CategoryInput"),
+        responses: {
+          200: ok("Category updated", ref("Category")),
+          400: validationError,
+          404: fail("No such category for this user.", "Category not found", "NOT_FOUND"),
+          409: fail("You already have a category with this name and type.", "A category with this name and type already exists", "DUPLICATE"),
+          ...authErrors,
+        },
+      },
+      delete: {
+        tags: ["Categories"],
+        summary: "Delete a category",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Category deleted", {
+            type: "object",
+            properties: { id: { type: "string", format: "uuid" } },
+          }),
+          404: fail("No such category for this user.", "Category not found", "NOT_FOUND"),
+          ...authErrors,
+        },
+      },
+    },
+  },
+});

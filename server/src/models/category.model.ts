@@ -6,8 +6,6 @@ export type CategoryRecord = {
   type: TransactionType;
   color: string;
   description: string | null;
-  /** How many fixed entries use this category. */
-  usageCount: number;
   createdAt: Date;
   updatedAt: Date;
 };

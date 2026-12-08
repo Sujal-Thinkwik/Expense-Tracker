@@ -39,22 +39,3 @@ CREATE TABLE IF NOT EXISTS categories (
 
 CREATE INDEX IF NOT EXISTS categories_user_id_idx ON categories(user_id);
 
--- A fixed-date income or expense that repeats every month (salary, rent, EMI).
-CREATE TABLE IF NOT EXISTS recurring_entries (
-  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  -- RESTRICT: a category can't be deleted while entries use it.
-  category_id  UUID NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
-  title        VARCHAR(150) NOT NULL,
-  type         transaction_type NOT NULL,
-  amount       DECIMAL(12, 2) NOT NULL,
-  day_of_month SMALLINT NOT NULL,
-  start_date   DATE NOT NULL,
-  is_active    BOOLEAN NOT NULL DEFAULT true,
-  note         VARCHAR(255),
-  created_at   TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at   TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS recurring_entries_user_id_idx ON recurring_entries(user_id);
-CREATE INDEX IF NOT EXISTS recurring_entries_category_id_idx ON recurring_entries(category_id);
