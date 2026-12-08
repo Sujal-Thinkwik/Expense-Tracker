@@ -1,15 +1,16 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import { IoCreateOutline, IoEllipsisVertical, IoEyeOutline, IoTrashOutline } from "react-icons/io5";
 import type { Category } from "../category.types";
-import type { CategoryActions } from "../hooks/useCategoryActions";
+import { openCategoryDetails } from "../details/CategoryDetails";
+import { openCategoryForm } from "../form/CategoryForm";
 
 type CategoryRowMenuProps = {
   category: Category;
-  actions: CategoryActions;
+  onDelete: (category: Category) => void;
 };
 
 /** The ⋮ menu in a row: view, edit, delete. */
-const CategoryRowMenu = ({ category, actions }: CategoryRowMenuProps) => (
+const CategoryRowMenu = ({ category, onDelete }: CategoryRowMenuProps) => (
   <Menu
     position="bottom-end"
     shadow="md"
@@ -30,17 +31,17 @@ const CategoryRowMenu = ({ category, actions }: CategoryRowMenuProps) => (
       </ActionIcon>
     </Menu.Target>
     <Menu.Dropdown>
-      <Menu.Item leftSection={<IoEyeOutline size={16} />} onClick={() => actions.view(category)}>
+      <Menu.Item leftSection={<IoEyeOutline size={16} />} onClick={() => openCategoryDetails(category)}>
         View details
       </Menu.Item>
-      <Menu.Item leftSection={<IoCreateOutline size={16} />} onClick={() => actions.edit(category)}>
+      <Menu.Item leftSection={<IoCreateOutline size={16} />} onClick={() => openCategoryForm(category)}>
         Edit details
       </Menu.Item>
       <Menu.Divider />
       <Menu.Item
         color="red"
         leftSection={<IoTrashOutline size={16} />}
-        onClick={() => actions.remove(category)}
+        onClick={() => onDelete(category)}
       >
         Delete category
       </Menu.Item>

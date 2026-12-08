@@ -1,14 +1,13 @@
 import { Table } from "@mantine/core";
 import type { Category } from "../category.types";
-import type { CategoryActions } from "../hooks/useCategoryActions";
 import CategoryRow from "./CategoryRow";
 
 type CategoryTableProps = {
   categories: Category[];
-  actions: CategoryActions;
+  onDelete: (category: Category) => void;
 };
 
-const CategoryTable = ({ categories, actions }: CategoryTableProps) => (
+const CategoryTable = ({ categories, onDelete }: CategoryTableProps) => (
   <Table.ScrollContainer minWidth={600}>
     <Table verticalSpacing="sm" highlightOnHover>
       <Table.Thead>
@@ -23,7 +22,7 @@ const CategoryTable = ({ categories, actions }: CategoryTableProps) => (
       </Table.Thead>
       <Table.Tbody>
         {categories.map((category) => (
-          <CategoryRow key={category.id} category={category} actions={actions} />
+          <CategoryRow key={category.id} category={category} onDelete={onDelete} />
         ))}
       </Table.Tbody>
     </Table>

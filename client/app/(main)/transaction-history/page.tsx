@@ -1,15 +1,11 @@
-import PageHeading from "@/common/PageHeading";
+import PageSkeleton from "@/common/PageSkeleton";
+import TransactionHistory from "@/components/transaction/TransactionHistory";
+import { Suspense } from "react";
 
-const TransactionHistoryPage = () => {
-  return (
-    <>
-      <PageHeading
-        title="Transaction History"
-        description="Browse and filter all your past transactions."
-        breadcrumbs={[{ label: "Transaction History" }]}
-      />
-    </>
-  );
-};
+const TransactionHistoryPage = () => (
+  <Suspense fallback={<PageSkeleton />}>
+    <TransactionHistory />
+  </Suspense>
+);
 
 export default TransactionHistoryPage;

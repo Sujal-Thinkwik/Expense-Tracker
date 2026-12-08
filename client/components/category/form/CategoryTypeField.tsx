@@ -6,7 +6,7 @@ type CategoryTypeFieldProps = {
   onChange: (type: TransactionType) => void;
 };
 
-/** Income / Expense switch, coloured by the chosen type. */
+/** Credit / Debit switch, coloured by the chosen type. */
 const CategoryTypeField = ({ value, onChange }: CategoryTypeFieldProps) => (
   <Input.Wrapper label="Type">
     <SegmentedControl

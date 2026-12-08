@@ -11,7 +11,7 @@ type CategoryToolbarProps = {
   onFilterChange: (filter: CategoryFilter) => void;
 };
 
-/** Count of shown categories and the All / Income / Expense filter. */
+/** Count of shown categories and the All / Credit / Debit filter. */
 const CategoryToolbar = ({ count, filter, onFilterChange }: CategoryToolbarProps) => (
   <Group justify="space-between" mb="md">
     <Text fw={600}>

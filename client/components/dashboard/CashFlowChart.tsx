@@ -44,6 +44,11 @@ const CashFlowChart = () => {
           strokeWidth={0}
           valueFormatter={formatCurrency}
           tooltipDataSource="segment"
+          styles={{
+            tooltip:{
+              width: "220px",
+            }
+          }}
         />
       </Center>
 

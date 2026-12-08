@@ -4,8 +4,8 @@ export type TransactionType = "CREDIT" | "DEBIT";
 export type CategoryFilter = "ALL" | TransactionType;
 
 export const TYPE_LABEL: Record<TransactionType, string> = {
-  CREDIT: "Income",
-  DEBIT: "Expense",
+  CREDIT: "Credit",
+  DEBIT: "Debit",
 };
 
 export const TYPE_COLOR: Record<TransactionType, string> = {
@@ -14,8 +14,8 @@ export const TYPE_COLOR: Record<TransactionType, string> = {
 };
 
 export const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
-  { value: "CREDIT", label: "Income" },
-  { value: "DEBIT", label: "Expense" },
+  { value: "CREDIT", label: "Credit" },
+  { value: "DEBIT", label: "Debit" },
 ];
 
 /** Mantine colour names a category can use. */
