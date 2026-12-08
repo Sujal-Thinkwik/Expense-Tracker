@@ -1,11 +1,11 @@
 import type { IconType } from "react-icons";
 import {
   IoGridOutline,
-  IoListOutline,
+  IoPieChartOutline,
   IoPricetagsOutline,
   IoSettingsOutline,
-  IoWalletOutline,
 } from "react-icons/io5";
+import { PiWalletThin } from "react-icons/pi";
 
 export type NavItem = {
   label: string;
@@ -31,16 +31,11 @@ export const navItems: NavGroup[] = [
     label: "Finance",
     children: [
       {
-        label: "Amount Management",
-        href: "/amount-management",
-        icon: IoWalletOutline,
-      },
-      {
         label: "Transaction History",
         href: "/transaction-history",
-        icon: IoListOutline,
+        icon: PiWalletThin,
       },
-      
+      { label: "Budgets", href: "/budgets", icon: IoPieChartOutline },
     ],
   },
   {

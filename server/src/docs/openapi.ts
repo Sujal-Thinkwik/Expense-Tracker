@@ -2,6 +2,7 @@ import { z } from "zod";
 import { categorySchema } from "../validators/category.schema.js";
 import { transactionSchema } from "../validators/transaction.schema.js";
 import { changePasswordSchema, profileSchema } from "../validators/user.schema.js";
+import { createBudgetSchema, updateBudgetSchema } from "../validators/budget.schema.js";
 
 /**
  * OpenAPI 3.1 description of the API, served by Swagger UI at /api-docs.
@@ -105,6 +106,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
     { name: "Auth", description: "Sign up, sign in, refresh and logout" },
     { name: "Categories", description: "Credit and debit categories" },
     { name: "Transactions", description: "Money in (credit) and out (debit)" },
+    { name: "Budgets", description: "Monthly spending limits per debit category" },
     { name: "Settings", description: "Your profile and password" },
   ],
   components: {
@@ -201,6 +203,30 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
           accessToken: { type: "string", description: "Send as `Authorization: Bearer <token>`." },
           refreshToken: { type: "string", description: "Send to `POST /auth/refresh` when the access token expires." },
           tokenExpiry: { type: "integer", description: "Access token lifetime in seconds.", example: 900 },
+        },
+      },
+
+      // ---- Budgets ----
+      CreateBudgetInput: fromZod(createBudgetSchema, {
+        categoryId: "3f1c2b9e-8a4d-4c1e-9b7a-2d5e6f708192",
+        amount: 8000,
+      }),
+      UpdateBudgetInput: fromZod(updateBudgetSchema, { amount: 9000 }),
+      Budget: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          amount: { type: "number", example: 8000, description: "Monthly limit." },
+          category: {
+            type: "object",
+            properties: {
+              id: { type: "string", format: "uuid" },
+              name: { type: "string", example: "Food" },
+              color: { type: "string", example: "orange" },
+            },
+          },
+          spent: { type: "number", example: 5200, description: "Debits in this category this month." },
+          remaining: { type: "number", example: 2800, description: "amount − spent; negative when over." },
         },
       },
 
@@ -414,6 +440,84 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             "This category has transactions, so it can't be deleted",
             "CATEGORY_IN_USE",
           ),
+          ...authErrors,
+        },
+      },
+    },
+
+    // ------------------------------------------------------------ Budgets
+    "/budgets": {
+      get: {
+        tags: ["Budgets"],
+        summary: "Your budgets with spending for a month",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "month",
+            in: "query",
+            required: false,
+            description: "YYYY-MM. Leave out (or send anything invalid) for the current month.",
+            schema: { type: "string", example: "2026-12" },
+          },
+        ],
+        responses: {
+          200: ok("Budgets", {
+            type: "object",
+            properties: {
+              month: { type: "string", example: "2026-12" },
+              budgets: { type: "array", items: ref("Budget") },
+              totals: {
+                type: "object",
+                properties: {
+                  budget: { type: "number", example: 20000 },
+                  spent: { type: "number", example: 12500 },
+                  remaining: { type: "number", example: 7500 },
+                },
+              },
+            },
+          }),
+          ...authErrors,
+        },
+      },
+      post: {
+        tags: ["Budgets"],
+        summary: "Set a budget for a debit category",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("CreateBudgetInput"),
+        responses: {
+          201: ok("Budget added", { type: "object", properties: { id: { type: "string", format: "uuid" } } }),
+          400: fail(
+            "Invalid amount, or the category is missing or not a debit category.",
+            "Budgets are only for debit categories",
+            "VALIDATION_ERROR",
+            { categoryId: "Budgets are only for debit categories" },
+          ),
+          409: fail("The category already has a budget.", "This category already has a budget", "DUPLICATE"),
+          ...authErrors,
+        },
+      },
+    },
+    "/budgets/{id}": {
+      parameters: [idParam],
+      put: {
+        tags: ["Budgets"],
+        summary: "Change a budget's amount",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("UpdateBudgetInput"),
+        responses: {
+          200: ok("Budget updated", { type: "object", properties: { id: { type: "string", format: "uuid" } } }),
+          400: validationError,
+          404: fail("No such budget for this user.", "Budget not found", "NOT_FOUND"),
+          ...authErrors,
+        },
+      },
+      delete: {
+        tags: ["Budgets"],
+        summary: "Delete a budget",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Budget deleted", { type: "object", properties: { id: { type: "string", format: "uuid" } } }),
+          404: fail("No such budget for this user.", "Budget not found", "NOT_FOUND"),
           ...authErrors,
         },
       },

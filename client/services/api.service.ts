@@ -112,7 +112,7 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryE
   return result;
 };
 
-const tags = ["GET_ALL_REPO", "Category", "Transaction"];
+const tags = ["GET_ALL_REPO", "Category", "Transaction", "Budget"];
 
 export const apiService = createApi({
   baseQuery,

@@ -57,3 +57,17 @@ CREATE TABLE IF NOT EXISTS transactions (
 -- The list is always per user, newest first.
 CREATE INDEX IF NOT EXISTS transactions_user_id_date_idx ON transactions(user_id, date DESC, created_at DESC);
 CREATE INDEX IF NOT EXISTS transactions_category_id_idx ON transactions(category_id);
+
+-- A monthly spending limit for one debit category. It applies to every month
+-- until changed; "spent" is worked out from that month's debit transactions.
+CREATE TABLE IF NOT EXISTS budgets (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  -- CASCADE: deleting a category removes its budget too.
+  category_id UUID NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+  amount      NUMERIC(14, 2) NOT NULL CHECK (amount > 0),
+  created_at  TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- One budget per category.
+  CONSTRAINT budgets_user_id_category_id_key UNIQUE (user_id, category_id)
+);

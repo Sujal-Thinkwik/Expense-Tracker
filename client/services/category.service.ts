@@ -20,11 +20,12 @@ const categoryApi = apiService.injectEndpoints({
     updateCategory: builder.mutation<ApiResponse<Category>, CategoryInput & { id: string }>({
       query: ({ id, ...body }) => ({ url: `/categories/${id}`, method: "PUT", body }),
       // Transactions show the category's name and colour, so refresh them too.
-      invalidatesTags: ["Category", "Transaction"],
+      invalidatesTags: ["Category", "Transaction", "Budget"],
     }),
     deleteCategory: builder.mutation<ApiResponse<{ id: string }>, string>({
       query: (id) => ({ url: `/categories/${id}`, method: "DELETE" }),
-      invalidatesTags: ["Category"],
+      // Deleting a category also deletes its budget.
+      invalidatesTags: ["Category", "Budget"],
     }),
   }),
 });

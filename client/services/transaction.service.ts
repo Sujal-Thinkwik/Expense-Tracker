@@ -44,7 +44,8 @@ const transactionApi = apiService.injectEndpoints({
     // Refreshes both the cards and the table.
     createTransaction: builder.mutation<ApiResponse<Transaction>, TransactionInput>({
       query: (body) => ({ url: "/transactions", method: "POST", body }),
-      invalidatesTags: ["Transaction"],
+      // Budgets show how much was spent, so refresh them too.
+      invalidatesTags: ["Transaction", "Budget"],
     }),
   }),
 });
