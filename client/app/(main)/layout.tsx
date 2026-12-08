@@ -28,7 +28,7 @@ import { navItems } from "../navlink";
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Mobile menu (drawer) open state.
   const [opened, { toggle, close }] = useDisclosure();
-  const [collapsed, { toggle: toggleCollapsed }] = useDisclosure(false);
+  const [collapsed, { toggle: toggleCollapsed }] = useDisclosure(true);
   const pathname = usePathname();
   const isMobile = useMediaQuery("(max-width: 48em)");
   const mini = collapsed && !isMobile;
@@ -147,7 +147,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               size={32}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               pos="absolute"
-              bottom={40}
+              bottom={18}
               right={-16}
               style={{
                 zIndex: 1,
