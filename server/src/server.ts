@@ -1,4 +1,3 @@
-
 import cors from "cors";
 import dotenv from "dotenv";
 import express, {
@@ -25,20 +24,28 @@ dotenv.config();
 
 const app: Express = express();
 const rateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, 
-  max: 100, 
+  windowMs: 15 * 60 * 1000,
+  max: 100,
   handler: (_req, res) => {
-    res.status(429).json(
-      errorResponse(
-        "Too many requests from this IP, please try again later.",
-        "TOO_MANY_REQUESTS"
-      )
-    );
+    res
+      .status(429)
+      .json(
+        errorResponse(
+          "Too many requests from this IP, please try again later.",
+          "TOO_MANY_REQUESTS",
+        ),
+      );
   },
 });
 
+
 const port = Number(process.env.PORT ?? 5000);
-const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;
+const baseUrl =
+  process.env.ENV === "production"
+    ? process.env.PROD_BASE_URL
+    : (process.env.BASE_URL ?? `http://localhost:${port}`);
+
+// const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;
 const version = process.env.URL_VERSION ?? "v1";
 
 const apiPrefix = `/api/${version}`;
@@ -80,7 +87,9 @@ app.use(`${apiPrefix}/dashboard`, dashboardRoutes);
 // Any unexpected error from a route ends up here and is returned as JSON.
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error(error);
-  res.status(500).json(errorResponse("Something went wrong", "INTERNAL_SERVER_ERROR"));
+  res
+    .status(500)
+    .json(errorResponse("Something went wrong", "INTERNAL_SERVER_ERROR"));
 });
 
 const validateDatabaseConnection = async (): Promise<void> => {
@@ -114,7 +123,6 @@ const startServer = async (): Promise<void> => {
       console.log(`API endpoint: ${baseUrl}${apiPrefix}`);
       console.log(`API docs:     ${baseUrl}/api-docs`);
     });
-    
   } catch (error) {
     console.error("Server initialization failed:", error);
     process.exit(1);
