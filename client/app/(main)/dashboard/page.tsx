@@ -6,28 +6,9 @@ import RecentExpenses from "@/components/dashboard/RecentExpenses";
 import SpendingByCategoryChart from "@/components/dashboard/SpendingByCategoryChart";
 import SummaryCard from "@/components/dashboard/SummaryCard";
 import YearTabs from "@/components/dashboard/YearTabs";
-import { Grid, GridCol, Group, Stack } from "@mantine/core";
+import { Grid, GridCol, Group, Skeleton, Stack } from "@mantine/core";
 
-const YEARS = [2026, 2027];
-
-type SearchParams = Pick<PageProps<"/dashboard">, "searchParams">;
-
-/** The ?year= from the URL, if it's one of the tabs; otherwise the first tab. */
-const readYear = async (searchParams: SearchParams["searchParams"]) => {
-  const { year } = await searchParams;
-  const parsed = Number(year);
-  return YEARS.includes(parsed) ? parsed : YEARS[0];
-};
-
-const DashboardYearTabs = async ({ searchParams }: SearchParams) => (
-  <YearTabs years={YEARS} value={await readYear(searchParams)} />
-);
-
-const DashboardBody = async ({ searchParams }: SearchParams) => (
-  <DashboardContent year={await readYear(searchParams)} />
-);
-
-/** Shown while the year is read from the URL. */
+/** Shown until the browser has read ?year= from the URL. */
 const DashboardSkeleton = () => (
   <Stack gap="lg">
     <SummaryCard loading />
@@ -43,7 +24,9 @@ const DashboardSkeleton = () => (
   </Stack>
 );
 
-const DashboardPage = ({ searchParams }: PageProps<"/dashboard">) => {
+// The app is a static export (output: "export"), so the page can't read
+// searchParams on the server; YearTabs and DashboardContent read ?year= in the browser.
+const DashboardPage = () => {
   return (
     <Stack gap="lg">
       <Group w="100%" justify="space-between" align="center">
@@ -52,13 +35,13 @@ const DashboardPage = ({ searchParams }: PageProps<"/dashboard">) => {
           description="An overview of your income, expenses and balance."
           breadcrumbs={[]}
         />
-        <Suspense fallback={<YearTabs years={YEARS} value={YEARS[0]} />}>
-          <DashboardYearTabs searchParams={searchParams} />
+        <Suspense fallback={<Skeleton h={36} w={250} radius="xl" />}>
+          <YearTabs />
         </Suspense>
       </Group>
 
       <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardBody searchParams={searchParams} />
+        <DashboardContent />
       </Suspense>
     </Stack>
   );

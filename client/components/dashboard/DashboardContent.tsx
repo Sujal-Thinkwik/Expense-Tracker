@@ -3,13 +3,16 @@
 import { getErrorMessage } from "@/services/getErrorMessage";
 import { useGetDashboardQuery } from "@/services/dashboard.service";
 import { Alert, Grid, GridCol, Stack } from "@mantine/core";
+import { useSearchParams } from "next/navigation";
+import { parseDashboardYear } from "./dashboardYear";
 import IncomeExpenseChart from "./IncomeExpenseChart";
 import RecentExpenses from "./RecentExpenses";
 import SpendingByCategoryChart from "./SpendingByCategoryChart";
 import SummaryCard from "./SummaryCard";
 
-/** Loads GET /dashboard once for the year and hands each part its data. */
-const DashboardContent = ({ year }: { year: number }) => {
+/** Loads GET /dashboard once for the year (?year= in the URL) and hands each part its data. */
+const DashboardContent = () => {
+  const year = parseDashboardYear(useSearchParams().get("year"));
   const { data, isLoading, error } = useGetDashboardQuery(year);
 
   if (error) {
