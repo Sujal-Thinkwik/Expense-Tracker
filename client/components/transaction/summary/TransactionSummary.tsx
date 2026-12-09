@@ -36,7 +36,7 @@ const TransactionSummary = ({ credit, debit, balance, loading = false }: Transac
           {loading ? (
             <Skeleton h={31} w="60%" mt="xs" radius="sm" />
           ) : (
-            <Text fz={26} fw={700} mt="xs" lh={1.2} c={label === "Balance" && value < 0 ? "red" : undefined}>
+            <Text fz={26} fw={700} mt="xs" lh={1.2} ff="var(--font-roboto-mono)" c={label === "Balance" && value < 0 ? "red" : undefined}>
               {formatCurrency(value)}
             </Text>
           )}

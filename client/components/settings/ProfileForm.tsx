@@ -64,14 +64,14 @@ const ProfileForm = ({ user }: { user: IUserProfile }) => {
             name="firstName"
             control={control}
             render={({ field, fieldState }) => (
-              <TextInput label="First name" {...field} error={fieldState.error?.message} />
+              <TextInput label="First name" {...field}  placeholder="First name" error={fieldState.error?.message} />
             )}
           />
           <Controller
             name="lastName"
             control={control}
             render={({ field, fieldState }) => (
-              <TextInput label="Last name" {...field} error={fieldState.error?.message} />
+              <TextInput label="Last name" {...field} placeholder="Last name" error={fieldState.error?.message} />
             )}
           />
         </SimpleGrid>

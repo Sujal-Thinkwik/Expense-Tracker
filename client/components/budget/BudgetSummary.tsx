@@ -38,7 +38,7 @@ const BudgetSummary = ({ totals, loading }: { totals?: BudgetTotals; loading: bo
           {loading ? (
             <Skeleton h={31} w="60%" mt="xs" radius="sm" />
           ) : (
-            <Text fz={26} fw={700} mt="xs" lh={1.2} c={color === "red" ? "red.7" : undefined}>
+            <Text fz={26} fw={700} mt="xs" lh={1.2} ff="var(--font-roboto-mono)" c={color === "red" ? "red.7" : undefined}>
               {formatCurrency(value)}
             </Text>
           )}

@@ -51,7 +51,7 @@ const SummaryCard = ({ summary, loading }: SummaryCardProps) => {
             {loading ? (
               <Skeleton h={34} w="65%" mt="md" radius="sm" />
             ) : (
-              <Text fz={28} fw={700} mt="md" lh={1.2} c={item.amount < 0 ? "red.7" : undefined}>
+              <Text fz={28} fw={700} mt="md" lh={1.2} ff="var(--font-roboto-mono)" c={item.amount < 0 ? "red.7" : undefined}>
                 {formatCurrency(item.amount)}
               </Text>
             )}

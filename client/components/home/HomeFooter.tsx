@@ -25,7 +25,7 @@ const HomeFooter = () => {
       <Box
         py={{ base: 50, md: 70 }}
         style={{
-          background: "linear-gradient(135deg, #0058e4 0%, #7950f2 100%)",
+          background: "linear-gradient(135deg, #0057e4 0%, #7950f2 100%)",
         }}
       >
         <Container size="xl">
@@ -42,7 +42,7 @@ const HomeFooter = () => {
                 href="/signup"
                 size="md"
                 radius="md"
-                color="white"
+                color="gray.0"
                 c="primary"
               >
                 Create free account

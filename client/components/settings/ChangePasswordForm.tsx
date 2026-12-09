@@ -46,6 +46,7 @@ const ChangePasswordForm = () => {
               label="Current password"
               autoComplete="current-password"
               {...field}
+              placeholder="Current password"
               error={fieldState.error?.message}
             />
           )}
@@ -60,6 +61,7 @@ const ChangePasswordForm = () => {
                 description="At least 8 characters"
                 autoComplete="new-password"
                 {...field}
+                placeholder="New password"
                 error={fieldState.error?.message}
               />
             )}
@@ -72,7 +74,8 @@ const ChangePasswordForm = () => {
                 label="Confirm new password"
                 description="Type it again"
                 autoComplete="new-password"
-                {...field}
+                {...field}  
+                placeholder="Confirm new password"
                 error={fieldState.error?.message}
               />
             )}
