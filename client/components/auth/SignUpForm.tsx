@@ -12,7 +12,7 @@ import {
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useSignUpMutation } from "@/services/auth.service";
 import {
   SIGN_UP_INITIAL_VALUES,
@@ -23,6 +23,7 @@ import { toast } from "sonner";
 
 const SignUpForm = () => {
   const [signUp, { isLoading: isSigningUp }] = useSignUpMutation();
+  const router = useRouter();
 
   const {
     control,
@@ -39,6 +40,8 @@ const SignUpForm = () => {
       const result = await signUp(values).unwrap();
       toast.success(result?.message || "User created successfully");
       reset();
+      // Account created: send them to sign in with it.
+      router.replace("/signin");
     } catch (error: unknown) {
       const errorMessage =
         typeof error === "object" && error !== null && "data" in error
