@@ -5,6 +5,8 @@ export type UserRecord = {
   email: string;
   password: string;
   tokenVersion: number;
+  /** True after sign-up until the user creates their password on first sign-in. */
+  isFirstTime: boolean;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -24,6 +26,7 @@ export const USER_COLUMNS = `
   email,
   password,
   token_version AS "tokenVersion",
+  is_first_time AS "isFirstTime",
   created_at AS "createdAt",
   updated_at AS "updatedAt"
 `;

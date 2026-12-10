@@ -38,7 +38,8 @@ const SignInForm = () => {
       const response = await signIn(values).unwrap();
       toast.success(response?.message || "Signed in successfully");
       reset();
-      router.push("/dashboard");
+      // First sign-in after registering: create a password before using the app.
+      router.push(response.data?.user.isFirstTime ? "/create-password" : "/dashboard");
     } catch (error: unknown) {
       const errorMessage =
         typeof error === "object" && error !== null && "data" in error

@@ -16,8 +16,8 @@ export async function createUser({
   password,
 }: CreateUserInput): Promise<UserRecord> {
   const result = await query<UserRecord>(
-    `INSERT INTO users (first_name, last_name, email, password)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO users (first_name, last_name, email, password, is_first_time)
+     VALUES ($1, $2, $3, $4, TRUE)
      RETURNING ${USER_COLUMNS}`,
     [firstName.trim(), lastName.trim(), email.toLowerCase().trim(), password],
   );
@@ -55,6 +55,17 @@ export async function updatePassword(id: string, passwordHash: string): Promise<
     [id, passwordHash],
   );
   return result.rows[0].tokenVersion;
+}
+
+/** First sign-in: saves the password they create and clears the first-time flag. */
+export async function createPassword(id: string, passwordHash: string): Promise<UserRecord> {
+  const result = await query<UserRecord>(
+    `UPDATE users SET password = $2, is_first_time = FALSE, updated_at = NOW()
+     WHERE id = $1
+     RETURNING ${USER_COLUMNS}`,
+    [id, passwordHash],
+  );
+  return result.rows[0];
 }
 
 /** Current token version, or null if the user no longer exists. */

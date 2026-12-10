@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { getUserId } from "../../middleware/auth.middleware.js";
 import type { UserRecord } from "../../models/user.model.js";
 import {
+  createPassword,
   findUserById,
   incrementTokenVersion,
   updatePassword,
@@ -11,7 +12,11 @@ import {
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";
 import { generateAccessToken, generateRefreshToken, getTokenExpiry } from "../../utils/jwt.js";
 import { parseBody } from "../../utils/validation.js";
-import { changePasswordSchema, profileSchema } from "../../validators/user.schema.js";
+import {
+  changePasswordSchema,
+  createPasswordSchema,
+  profileSchema,
+} from "../../validators/user.schema.js";
 
 /** The user as the API returns it (never the password hash). */
 const toPublicUser = (user: UserRecord) => ({
@@ -19,6 +24,7 @@ const toPublicUser = (user: UserRecord) => ({
   firstName: user.firstName,
   lastName: user.lastName,
   email: user.email,
+  isFirstTime: user.isFirstTime,
   createdAt: user.createdAt,
 });
 
@@ -64,6 +70,29 @@ export const changePasswordController = async (req: Request, res: Response) => {
 
   // Other devices are now signed out; give this one new tokens so it stays signed in.
   res.json(successResponse("Password changed", { token: newTokens(user.id, tokenVersion) }));
+};
+
+// POST /users/me/create-password  -> first sign-in only: set the password, clear the flag
+export const createPasswordController = async (req: Request, res: Response) => {
+  const data = parseBody(createPasswordSchema, req.body, res);
+  if (!data) return;
+
+  const user = await findUserById(getUserId(res));
+  if (!user) {
+    res.status(404).json(errorResponse("User not found", "NOT_FOUND"));
+    return;
+  }
+  // Only once; after that, passwords are changed in Settings (which asks for the current one).
+  if (!user.isFirstTime) {
+    res
+      .status(409)
+      .json(errorResponse("Your password is already created. Change it in Settings.", "ALREADY_CREATED"));
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(data.password, 10);
+  const updated = await createPassword(user.id, passwordHash);
+  res.json(successResponse("Password created", toPublicUser(updated)));
 };
 
 // POST /users/me/sign-out-others  -> end every session except this one

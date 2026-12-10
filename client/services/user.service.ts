@@ -10,6 +10,8 @@ export type ChangePasswordInput = {
   confirmPassword: string;
 };
 
+export type CreatePasswordInput = { password: string; confirmPassword: string };
+
 type NewTokensResponse = ApiResponse<{ token: TokenResponse }>;
 
 /**
@@ -51,6 +53,14 @@ const userApi = apiService.injectEndpoints({
       query: (body) => ({ url: "/users/me/password", method: "PUT", body }),
       onQueryStarted: saveNewTokens,
     }),
+    // First sign-in: create the password; the server returns the user with isFirstTime false.
+    createPassword: builder.mutation<ApiResponse<IUserProfile>, CreatePasswordInput>({
+      query: (body) => ({ url: "/users/me/create-password", method: "POST", body }),
+      async onQueryStarted(_body, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled.catch(() => ({ data: null }));
+        if (data?.data) dispatch(SET_AUTH_USER(data.data));
+      },
+    }),
     signOutOthers: builder.mutation<NewTokensResponse, void>({
       query: () => ({ url: "/users/me/sign-out-others", method: "POST" }),
       onQueryStarted: saveNewTokens,
@@ -58,5 +68,9 @@ const userApi = apiService.injectEndpoints({
   }),
 });
 
-export const { useUpdateProfileMutation, useChangePasswordMutation, useSignOutOthersMutation } =
-  userApi;
+export const {
+  useUpdateProfileMutation,
+  useChangePasswordMutation,
+  useCreatePasswordMutation,
+  useSignOutOthersMutation,
+} = userApi;

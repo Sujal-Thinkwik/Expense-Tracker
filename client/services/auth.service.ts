@@ -10,7 +10,6 @@ export type SignUpRequest = {
   lastName: string;
   email: string;
   password: string;
-  confirmPassword: string;
 };
 
 export type ApiResponse<T> = {
@@ -59,6 +58,7 @@ export const authApi = apiService.injectEndpoints({
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,
+                isFirstTime: user.isFirstTime ?? false,
                 createdAt: user.createdAt,
               }),
             );

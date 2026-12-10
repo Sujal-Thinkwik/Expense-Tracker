@@ -19,9 +19,11 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import { useDisclosure, useMediaQuery } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery, useMounted } from "@mantine/hooks";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useAppSelector } from "@/store";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { IoChevronBack } from "react-icons/io5";
 
 import { navItems } from "../navlink";
@@ -33,6 +35,14 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const isMobile = useMediaQuery("(max-width: 48em)");
   const mini = collapsed && !isMobile;
+
+  // First sign-in after registering: they must create a password before using the app.
+  const router = useRouter();
+  const mounted = useMounted();
+  const isFirstTime = useAppSelector((state) => state.app.auth.user?.isFirstTime);
+  useEffect(() => {
+    if (mounted && isFirstTime) router.replace("/create-password");
+  }, [mounted, isFirstTime, router]);
 
   return (
     <ActivityStyleGuard>

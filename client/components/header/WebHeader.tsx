@@ -64,7 +64,7 @@ const WebHeader = () => {
                 <Avatar color="primary">{initials}</Avatar>
                 {/* Name and email next to the avatar; hidden on phones to save space. */}
                 {userInfo && (
-                  <Box visibleFrom="sm" maw={180}>
+                  <Box  maw={180}>
                     <Text fz="sm" fw={700} lh={1.3} truncate="end">
                       {userInfo.firstName} {userInfo.lastName}
                     </Text>

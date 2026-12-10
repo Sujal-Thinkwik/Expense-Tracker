@@ -50,6 +50,8 @@ export const signinController = async (
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
+          // True on the first sign-in after registering: the app asks them to create a password.
+          isFirstTime: user.isFirstTime,
           createdAt: user.createdAt,
         },
         token: {

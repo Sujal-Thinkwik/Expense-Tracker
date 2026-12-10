@@ -10,12 +10,16 @@ CREATE TABLE IF NOT EXISTS users (
   password   VARCHAR(255) NOT NULL,
   -- Goes up by one on logout; tokens issued with an older value stop working.
   token_version INTEGER NOT NULL DEFAULT 0,
+  -- TRUE for a new sign-up until they create their password on first sign-in.
+  is_first_time BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ(6) DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ(6) DEFAULT CURRENT_TIMESTAMP
 );
 
 -- For databases created before token_version existed.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+-- For databases created before is_first_time existed (existing users count as not first-time).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_first_time BOOLEAN NOT NULL DEFAULT FALSE;
 
 -- Whether money comes in (salary) or goes out (rent).
 DO $$

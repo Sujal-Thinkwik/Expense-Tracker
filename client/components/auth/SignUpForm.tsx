@@ -118,19 +118,6 @@ const SignUpForm = () => {
           )}
         />
 
-        <Controller
-          name="confirmPassword"
-          control={control}
-          render={({ field, fieldState }) => (
-            <PasswordInput
-              label="Confirm Password"
-              placeholder="Confirm password"
-              {...field}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-
         <Button
           type="submit"
           color="primary"

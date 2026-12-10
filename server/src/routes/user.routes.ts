@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   changePasswordController,
+  createPasswordController,
   getProfileController,
   signOutOthersController,
   updateProfileController,
@@ -14,6 +15,7 @@ router.use(requireAuth);
 router.get("/me", getProfileController);
 router.put("/me", updateProfileController);
 router.put("/me/password", changePasswordController);
+router.post("/me/create-password", createPasswordController);
 router.post("/me/sign-out-others", signOutOthersController);
 
 export default router;

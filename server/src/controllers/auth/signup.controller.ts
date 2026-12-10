@@ -7,14 +7,10 @@ const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 export const signupController = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { firstName, lastName, email, password, confirmPassword } = req.body ?? {};
+    const { firstName, lastName, email, password } = req.body ?? {};
 
-    if (!firstName || !lastName || !email || !password || !confirmPassword) {
-      res.status(400).json(
-        errorResponse(
-          "firstName, lastName, email, password and confirmPassword are required"
-        )
-      );
+    if (!firstName || !lastName || !email || !password) {
+      res.status(400).json(errorResponse("firstName, lastName, email and password are required"));
       return;
     }
 
@@ -34,11 +30,6 @@ export const signupController = async (req: Request, res: Response): Promise<voi
       res.status(400).json(
         errorResponse("Password must be at least 8 characters long")
       );
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      res.status(400).json(errorResponse("Passwords do not match"));
       return;
     }
 

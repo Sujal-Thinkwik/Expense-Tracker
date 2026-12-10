@@ -23,3 +23,16 @@ export const changePasswordSchema = z
   });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** First sign-in: the password the new user creates, typed twice. */
+export const createPasswordSchema = z
+  .object({
+    password: z.string().min(8, "Password must be at least 8 characters").max(100),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type CreatePasswordInput = z.infer<typeof createPasswordSchema>;

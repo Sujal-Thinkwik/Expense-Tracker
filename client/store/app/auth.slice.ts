@@ -12,6 +12,8 @@ export type IUserProfile = {
   readonly firstName: string;
   readonly lastName: string;
   readonly email: string;
+  /** True on the first sign-in after registering, until a password is created. */
+  readonly isFirstTime?: boolean;
   readonly createdAt?: string | null;
 };
 

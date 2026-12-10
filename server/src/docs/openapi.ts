@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { categorySchema } from "../validators/category.schema.js";
 import { transactionPatchSchema, transactionSchema } from "../validators/transaction.schema.js";
-import { changePasswordSchema, profileSchema } from "../validators/user.schema.js";
+import { changePasswordSchema, createPasswordSchema, profileSchema } from "../validators/user.schema.js";
 import { createBudgetSchema, updateBudgetSchema } from "../validators/budget.schema.js";
 
 /** zod schema -> OpenAPI schema (drops the $schema key and long regexes). */
@@ -151,20 +151,18 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
       // ---- Auth ----
       SignupInput: {
         type: "object",
-        required: ["firstName", "lastName", "email", "password", "confirmPassword"],
+        required: ["firstName", "lastName", "email", "password"],
         properties: {
           firstName: { type: "string", minLength: 2 },
           lastName: { type: "string", minLength: 2 },
           email: { type: "string", format: "email" },
           password: { type: "string", minLength: 8 },
-          confirmPassword: { type: "string", description: "Must equal `password`." },
         },
         example: {
           firstName: "Asha",
           lastName: "Patel",
           email: "asha@example.com",
           password: "password123",
-          confirmPassword: "password123",
         },
       },
       SigninInput: {
@@ -188,6 +186,10 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
           firstName: { type: "string" },
           lastName: { type: "string" },
           email: { type: "string", format: "email" },
+          isFirstTime: {
+            type: "boolean",
+            description: "True on the first sign-in after registering; create a password with `POST /users/me/create-password`.",
+          },
           createdAt: { type: "string", format: "date-time" },
         },
       },
@@ -230,6 +232,10 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
         currentPassword: "password123",
         newPassword: "newPassword456",
         confirmPassword: "newPassword456",
+      }),
+      CreatePasswordInput: fromZod(createPasswordSchema, {
+        password: "myNewPassword1",
+        confirmPassword: "myNewPassword1",
       }),
 
       // ---- Categories ----
@@ -656,6 +662,30 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             "Current password is incorrect",
             "VALIDATION_ERROR",
             { currentPassword: "Current password is incorrect" },
+          ),
+          ...authErrors,
+        },
+      },
+    },
+
+    "/users/me/create-password": {
+      post: {
+        tags: ["Settings"],
+        summary: "Create your password (first sign-in)",
+        description:
+          "Only while `isFirstTime` is true (right after registering). Saves the password and sets `isFirstTime` to false. " +
+          "Tokens stay valid.",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("CreatePasswordInput"),
+        responses: {
+          200: ok("Password created", ref("User")),
+          400: fail("Too short, or not confirmed.", "Passwords do not match", "VALIDATION_ERROR", {
+            confirmPassword: "Passwords do not match",
+          }),
+          409: fail(
+            "Already created; change it with PUT /users/me/password instead.",
+            "Your password is already created. Change it in Settings.",
+            "ALREADY_CREATED",
           ),
           ...authErrors,
         },
