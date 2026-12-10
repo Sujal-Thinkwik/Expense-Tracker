@@ -6,6 +6,7 @@ import LogoMark from "@/common/LogoMark";
 import LogoutNavItem from "@/components/auth/LogoutNavItem";
 import WebHeader from "@/components/header/WebHeader";
 import AppWalkthrough from "@/components/walkthrough/AppWalkthrough";
+import { clearWalkthrough, isWalkthroughQueued } from "@/components/walkthrough/walkthroughQueue";
 import {
   ActionIcon,
   AppShell,
@@ -42,21 +43,22 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
   const mounted = useMounted();
   const isFirstTime = useAppSelector((state) => state.app.auth.user?.isFirstTime);
+  const userId = useAppSelector((state) => state.app.auth.user?.id);
   useEffect(() => {
     if (mounted && isFirstTime) router.replace("/create-password");
   }, [mounted, isFirstTime, router]);
 
-  const tourStorageKey = "expense-tracker-admin-tour-complete";
+  // Walkthrough: starts by itself only right after a first login (queued when the
+  // new user creates their password). Anyone can replay it from the header button.
   useEffect(() => {
-    if (!mounted) return;
-    const frame = window.requestAnimationFrame(() => {
-      setTourActive(window.localStorage.getItem(tourStorageKey) !== "true");
-    });
+    if (!mounted || isFirstTime || !userId || !isWalkthroughQueued(userId)) return;
+    // Next frame, so the sidebar and header the tour points at are on screen.
+    const frame = window.requestAnimationFrame(() => setTourActive(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [mounted]);
+  }, [mounted, isFirstTime, userId]);
 
   const closeTour = () => {
-    window.localStorage.setItem(tourStorageKey, "true");
+    clearWalkthrough();
     setTourActive(false);
   };
 

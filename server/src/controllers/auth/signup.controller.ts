@@ -1,5 +1,7 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
+import { clientUrl } from "../../config/app.js";
+import { sendMail } from "../../services/mail.service.js";
 import { createUser, findUserByEmail } from "../../services/user.service.js";
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";
 
@@ -54,6 +56,15 @@ export const signupController = async (req: Request, res: Response): Promise<voi
       lastName: lastName.trim(),
       email: normalizedEmail,
       password: passwordHash,
+    });
+
+    // Send the welcome mail in the background: registering shouldn't wait for
+    // (or fail because of) the mail server.
+    sendMail(user.email, "welcome", {
+      firstName: user.firstName,
+      signInUrl: clientUrl("/signin"),
+    }).catch((error) => {
+      console.error(`[mail] Welcome mail to ${user.email} failed:`, error instanceof Error ? error.message : error);
     });
 
     res.status(201).json(   

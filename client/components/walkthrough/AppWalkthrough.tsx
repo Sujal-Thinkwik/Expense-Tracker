@@ -71,7 +71,17 @@ const AppWalkthrough = ({
       )}
 
       <Tour.Step target='[data-tour="user-menu"]' title="Profile" position="bottom-end">
-        Open this menu for your profile, password changes, and sign-out controls. This completes the walkthrough.
+        Open this menu for your profile, password changes, and sign-out controls.
+      </Tour.Step>
+
+      <Tour.Step target='[data-tour="tour-button"]' title="Replay this walkthrough" position="bottom-end">
+        Want a refresher later? Click this button any time to start the walkthrough again.
+      </Tour.Step>
+
+      {/* No target: shown in the middle of the screen, like the welcome step. */}
+      <Tour.Step title="Now you are all set!">
+        You&apos;ve seen everything you need to get started. Add your first income or expense from
+        Transaction History, set a budget, and watch your dashboard come to life.
       </Tour.Step>
     </Tour>
   );

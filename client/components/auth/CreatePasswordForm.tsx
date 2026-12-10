@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { queueWalkthrough } from "@/components/walkthrough/walkthroughQueue";
 import { type CreatePasswordFormValues, createPasswordSchema } from "./auth.schema";
 
 /** First sign-in after registering: the user creates their password, then goes to the app. */
@@ -38,6 +39,8 @@ const CreatePasswordForm = () => {
     try {
       const response = await createPassword(values).unwrap();
       toast.success(response.message || "Password created");
+      // First login is complete: show the walkthrough when the app opens.
+      if (user) queueWalkthrough(user.id);
       router.replace("/dashboard");
     } catch (error) {
       const details = getFieldErrors(error);
