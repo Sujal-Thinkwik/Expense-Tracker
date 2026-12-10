@@ -31,6 +31,7 @@ const NavSearch = () => {
 
   return (
     <Autocomplete
+      data-tour="menu-search"
       visibleFrom="md"
       w={350}
       variant="filled"

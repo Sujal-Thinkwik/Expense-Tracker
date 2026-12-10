@@ -1,17 +1,23 @@
 "use client";
 
-import AppTable, { type AppTableColumn, type RowId, type SortDirection } from "@/common/AppTable";
+import { openConfirmModal } from "@/common/AppModal";
+import AppTable, { type AppTableColumn, type SortDirection } from "@/common/AppTable";
 import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
+import TransactionRowMenu from "@/components/transaction/list/TransactionRowMenu";
 import {
   type LedgerRow,
   PAYMENT_METHOD_LABEL,
   type PaymentMethod,
+  type Transaction,
 } from "@/components/transaction/transaction.types";
 import { formatCurrency, formatDate } from "@/components/transaction/transaction.utils";
+import { getErrorMessage } from "@/services/getErrorMessage";
+import { useDeleteTransactionMutation } from "@/services/transaction.service";
 import { Badge, Button, Card, Group, Text, Title } from "@mantine/core";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { IoChevronForward, IoReceiptOutline } from "react-icons/io5";
+import { toast } from "sonner";
 
 const methodColor: Record<PaymentMethod, string> = {
   CASH: "teal",
@@ -89,8 +95,47 @@ type RecentExpensesProps = {
 
 /** The latest debits, with a link to the full Transaction History. */
 const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
-  // const [selected, setSelected] = useState<RowId[]>([]);
   const [sort, setSort] = useState<SortDirection | null>(null);
+  const [deleteTransaction] = useDeleteTransactionMutation();
+
+  const confirmDelete = useCallback(
+    (transaction: Transaction) =>
+      openConfirmModal({
+        title: "Delete transaction",
+        message: (
+          <>
+            Delete the expense of <b>{formatCurrency(transaction.amount)}</b> ({transaction.category.name},{" "}
+            {formatDate(transaction.date)})? Balances after it will change. This can&apos;t be undone.
+          </>
+        ),
+        confirmLabel: "Delete",
+        color: "red",
+        onConfirm: async () => {
+          try {
+            const response = await deleteTransaction(transaction.id).unwrap();
+            toast.success(response.message);
+          } catch (error) {
+            toast.error(getErrorMessage(error, "Could not delete the transaction"));
+            throw error;
+          }
+        },
+      }),
+    [deleteTransaction],
+  );
+
+  const tableColumns = useMemo<AppTableColumn<LedgerRow>[]>(
+    () => [
+      ...columns,
+      {
+        key: "actions",
+        header: "Action",
+        align: "center",
+        width: 120,
+        render: (row) => <TransactionRowMenu transaction={row} onDelete={confirmDelete} />,
+      },
+    ],
+    [confirmDelete],
+  );
 
   const sorted = useMemo(() => {
     if (!sort) return rows;
@@ -118,12 +163,11 @@ const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
 
       <AppTable
         data={sorted}
-        columns={columns}
+        columns={tableColumns}
         getRowId={(row) => row.id}
         getRowLabel={(row) => `${row.category.name} ${formatCurrency(row.amount)}`}
         loading={loading}
-        minWidth={700}
-        // selection={{ selected, onChange: setSelected }}
+        minWidth={780}
         sort={{
           key: sort ? "amount" : null,
           direction: sort,
@@ -138,12 +182,6 @@ const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
           </Group>
         }
       />
-
-      {/* {selected.length > 0 && (
-        <Text fz="sm" c="dimmed" mt="sm">
-          {selected.length} selected
-        </Text>
-      )} */}
     </Card>
   );
 };

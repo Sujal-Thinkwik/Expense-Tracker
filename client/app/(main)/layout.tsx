@@ -5,6 +5,7 @@ import Logo from "@/common/Logo";
 import LogoMark from "@/common/LogoMark";
 import LogoutNavItem from "@/components/auth/LogoutNavItem";
 import WebHeader from "@/components/header/WebHeader";
+import AppWalkthrough from "@/components/walkthrough/AppWalkthrough";
 import {
   ActionIcon,
   AppShell,
@@ -23,7 +24,7 @@ import { useDisclosure, useMediaQuery, useMounted } from "@mantine/hooks";
 import Link from "next/link";
 import { useAppSelector } from "@/store";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { IoChevronBack } from "react-icons/io5";
 
 import { navItems } from "../navlink";
@@ -35,6 +36,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const isMobile = useMediaQuery("(max-width: 48em)");
   const mini = collapsed && !isMobile;
+  const [tourActive, setTourActive] = useState(false);
 
   // First sign-in after registering: they must create a password before using the app.
   const router = useRouter();
@@ -43,6 +45,20 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   useEffect(() => {
     if (mounted && isFirstTime) router.replace("/create-password");
   }, [mounted, isFirstTime, router]);
+
+  const tourStorageKey = "expense-tracker-admin-tour-complete";
+  useEffect(() => {
+    if (!mounted) return;
+    const frame = window.requestAnimationFrame(() => {
+      setTourActive(window.localStorage.getItem(tourStorageKey) !== "true");
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [mounted]);
+
+  const closeTour = () => {
+    window.localStorage.setItem(tourStorageKey, "true");
+    setTourActive(false);
+  };
 
   return (
     <ActivityStyleGuard>
@@ -60,14 +76,15 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <Group h="100%" px={{ base: "md", sm: "xl" }} wrap="nowrap">
             {/* Mobile: menu button and brand mark on the left */}
             <Group gap="sm" hiddenFrom="sm" wrap="nowrap">
-              <Burger opened={opened} onClick={toggle} size="sm" aria-label="Open menu" />
+              <Burger data-tour="mobile-menu" opened={opened} onClick={toggle} size="sm" aria-label="Open menu" />
             </Group>
             <Box flex={1} h="100%">
-              <WebHeader />
+              <WebHeader onStartTour={() => setTourActive(true)} />
             </Box>
           </Group>
         </AppShell.Header>
         <AppShell.Navbar
+          data-tour="navigation"
           p="md"
           style={{
             borderRight: "1px solid var(--mantine-color-gray-2)",
@@ -118,6 +135,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                       disabled={!mini}
                     >
                       <NavLink
+                        data-tour={`nav-${item.label.toLowerCase().replaceAll(" ", "-")}`}
                         component={Link}
                         href={item.href}
                         label={mini ? undefined : item.label}
@@ -184,9 +202,16 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           </Tooltip>
         </AppShell.Navbar>
         <AppShell.Main bg="gray.0">
-          <Box p="md">{children}</Box>
+          <Box data-tour="page-content" p="md" mih="60vh">
+            {children}
+          </Box>
         </AppShell.Main>
       </AppShell>
+      <AppWalkthrough
+        active={tourActive}
+        isMobile={Boolean(isMobile)}
+        onClose={closeTour}
+      />
     </ActivityStyleGuard>
   );
 };
