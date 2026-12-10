@@ -4,6 +4,7 @@ import { clientUrl } from "../../config/app.js";
 import { sendMail } from "../../services/mail.service.js";
 import { createUser, findUserByEmail } from "../../services/user.service.js";
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";
+import { strongPasswordSchema } from "../../validators/password.schema.js";
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
@@ -28,10 +29,10 @@ export const signupController = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    if (typeof password !== "string" || password.length < 8) {
-      res.status(400).json(
-        errorResponse("Password must be at least 8 characters long")
-      );
+    const passwordCheck = strongPasswordSchema.safeParse(password);
+    if (!passwordCheck.success) {
+      const message = passwordCheck.error.issues[0]?.message ?? "Choose a stronger password";
+      res.status(400).json(errorResponse(message, "VALIDATION_ERROR", { password: message }));
       return;
     }
 

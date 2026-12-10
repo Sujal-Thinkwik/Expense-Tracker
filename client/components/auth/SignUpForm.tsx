@@ -19,6 +19,7 @@ import {
   SignUpFormValues,
   signUpSchema,
 } from "./auth.schema";
+import { PASSWORD_HINT } from "./password.schema";
 import { toast } from "sonner";
 
 const SignUpForm = () => {
@@ -111,7 +112,8 @@ const SignUpForm = () => {
           render={({ field, fieldState }) => (
             <PasswordInput
               label="Password"
-              placeholder="Enter password"
+              placeholder="Choose a strong password"
+              description={PASSWORD_HINT}
               {...field}
               error={fieldState.error?.message}
             />

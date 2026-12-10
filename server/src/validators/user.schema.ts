@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPasswordSchema } from "./password.schema.js";
 
 export const profileSchema = z.object({
   firstName: z.string().trim().min(2, "First name must be at least 2 characters").max(100),
@@ -10,7 +11,7 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password"),
-    newPassword: z.string().min(8, "New password must be at least 8 characters").max(100),
+    newPassword: strongPasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -27,7 +28,7 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 /** First sign-in: the password the new user creates, typed twice. */
 export const createPasswordSchema = z
   .object({
-    password: z.string().min(8, "Password must be at least 8 characters").max(100),
+    password: strongPasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {

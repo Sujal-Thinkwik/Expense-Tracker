@@ -7,6 +7,7 @@ import { Alert, Button, Group, PasswordInput, SimpleGrid, Stack } from "@mantine
 import { Controller, useForm } from "react-hook-form";
 import { IoInformationCircleOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import { PASSWORD_HINT } from "@/components/auth/password.schema";
 import { type PasswordFormValues, passwordFormSchema } from "./settings.schema";
 
 const EMPTY: PasswordFormValues = { currentPassword: "", newPassword: "", confirmPassword: "" };
@@ -58,7 +59,7 @@ const ChangePasswordForm = () => {
             render={({ field, fieldState }) => (
               <PasswordInput
                 label="New password"
-                description="At least 8 characters"
+                description={PASSWORD_HINT}
                 autoComplete="new-password"
                 {...field}
                 placeholder="New password"

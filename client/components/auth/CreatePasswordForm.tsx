@@ -12,6 +12,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { queueWalkthrough } from "@/components/walkthrough/walkthroughQueue";
 import { type CreatePasswordFormValues, createPasswordSchema } from "./auth.schema";
+import { PASSWORD_HINT } from "./password.schema";
 
 /** First sign-in after registering: the user creates their password, then goes to the app. */
 const CreatePasswordForm = () => {
@@ -77,7 +78,8 @@ const CreatePasswordForm = () => {
           render={({ field, fieldState }) => (
             <PasswordInput
               label="New password"
-              placeholder="At least 8 characters"
+              placeholder="Choose a strong password"
+              description={PASSWORD_HINT}
               withAsterisk
               data-autofocus
               {...field}
