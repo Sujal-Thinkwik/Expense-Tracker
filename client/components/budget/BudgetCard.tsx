@@ -56,15 +56,15 @@ const BudgetCard = ({ budget, onEdit, onDelete }: BudgetCardProps) => {
 
       <SimpleGrid cols={2} mt="md">
         <Box>
-          <Text fz="xs" fw={600} c="dimmed" tt="uppercase">
+          <Text fz="xs" fw={600} c="dimmed" mb={5} tt="uppercase">
             Spent
           </Text>
-          <Text fz="lg" fw={700}>
+          <Text fz="lg"  fw={700}>
             {formatCurrency(spent)}
           </Text>
         </Box>
         <Box ta="right">
-          <Text fz="xs" fw={600} c="dimmed" tt="uppercase">
+          <Text fz="xs" fw={600} c="dimmed" mb={5} tt="uppercase">
             {over ? "Over by" : "Remaining"}
           </Text>
           <Text fz="lg" fw={700} c={over ? "red.7" : "teal.7"}>
