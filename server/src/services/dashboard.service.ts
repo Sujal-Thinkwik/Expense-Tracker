@@ -1,5 +1,6 @@
 import { currentMonth, monthRange, shiftMonth } from "../utils/month.js";
 import {
+  getDailyTotals,
   getSpendingByCategory,
   getSummaryBefore,
   getSummaryBetween,
@@ -14,6 +15,26 @@ const percentChange = (now: number, before: number) =>
   before === 0 ? null : Math.round(((now - before) / Math.abs(before)) * 100);
 
 /**
+ * One entry for every day of `month` ("YYYY-MM"), e.g. { day: "5 Dec", credit, debit };
+ * days without transactions are 0, so the chart line covers the whole month.
+ */
+const fillMonthDays = (
+  month: string,
+  rows: { date: string; type: "CREDIT" | "DEBIT"; total: number }[],
+) => {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const monthName = MONTH_NAMES[monthNumber - 1];
+
+  return Array.from({ length: daysInMonth }, (_, index) => {
+    const date = `${month}-${String(index + 1).padStart(2, "0")}`;
+    const total = (type: "CREDIT" | "DEBIT") =>
+      rows.find((row) => row.date === date && row.type === type)?.total ?? 0;
+    return { day: `${index + 1} ${monthName}`, credit: total("CREDIT"), debit: total("DEBIT") };
+  });
+};
+
+/**
  * Everything the dashboard shows. It builds on the same functions as
  * Transaction History and Budgets, so the numbers always agree.
  */
@@ -22,7 +43,7 @@ export async function getDashboard(userId: string, year: number) {
   const [thisMonthStart, nextMonthStart] = monthRange(thisMonth);
   const [lastMonthStart] = monthRange(shiftMonth(thisMonth, -1));
 
-  const [allTime, thisMonthTotals, lastMonthTotals, untilLastMonth, monthly, byCategory, recent] =
+  const [allTime, thisMonthTotals, lastMonthTotals, untilLastMonth, monthly, byCategory, recent, daily] =
     await Promise.all([
       // Summary cards: all-time totals, same as Transaction History.
       getTransactionSummary(userId),
@@ -45,6 +66,9 @@ export async function getDashboard(userId: string, year: number) {
 
       // Recent expenses: the latest 5 debits, same list as Transaction History.
       listTransactions(userId, { type: "DEBIT", page: 1, limit: 5 }),
+
+      // Income vs expenses chart, "This month": per day of the current month.
+      getDailyTotals(userId, thisMonthStart, nextMonthStart),
     ]);
 
   return {
@@ -58,6 +82,7 @@ export async function getDashboard(userId: string, year: number) {
       },
     },
     monthly,
+    thisMonth: { month: thisMonth, days: fillMonthDays(thisMonth, daily) },
     byCategory: byCategory.map(({ name, color, spent }) => ({ name, color, spent })),
     recent: recent.items,
   };

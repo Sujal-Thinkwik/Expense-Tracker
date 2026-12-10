@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { query } from "../config/database.js";
 import type { TransactionType } from "../models/category.model.js";
 import {
@@ -57,6 +58,18 @@ export async function getSummaryBefore(userId: string, date: string) {
     [userId, date],
   );
   return toSummary(result.rows);
+}
+
+/** Credit and debit per day from `from` up to (not including) `to`; only days that have transactions. */
+export async function getDailyTotals(userId: string, from: string, to: string) {
+  const result = await query<{ date: string; type: TransactionType; total: number }>(
+    `SELECT date, type, SUM(amount) AS total
+     FROM transactions
+     WHERE user_id = $1 AND date >= $2 AND date < $3
+     GROUP BY date, type`,
+    [userId, from, to],
+  );
+  return result.rows;
 }
 
 /** Total spent (debits) per category from `from` up to (not including) `to`. */
@@ -154,4 +167,32 @@ export async function createTransaction(userId: string, data: TransactionInput) 
     inserted.rows[0].id,
   ]);
   return toTransaction(result.rows[0]);
+}
+
+/** One of the user's transactions, or null if it isn't theirs / doesn't exist. */
+export async function findTransaction(userId: string, id: string) {
+  // Not a UUID: can't match any row (and Postgres would throw on it).
+  if (!z.uuid().safeParse(id).success) return null;
+
+  const result = await query<TransactionRow>(
+    `${SELECT_TRANSACTION} WHERE t.id = $1 AND t.user_id = $2`,
+    [id, userId],
+  );
+  return result.rows[0] ? toTransaction(result.rows[0]) : null;
+}
+
+export async function updateTransaction(id: string, data: TransactionInput) {
+  await query(
+    `UPDATE transactions
+     SET category_id = $2, type = $3, amount = $4, date = $5, method = $6, note = $7, updated_at = NOW()
+     WHERE id = $1`,
+    [id, data.categoryId, data.type, data.amount, data.date, data.method, data.note],
+  );
+
+  const result = await query<TransactionRow>(`${SELECT_TRANSACTION} WHERE t.id = $1`, [id]);
+  return toTransaction(result.rows[0]);
+}
+
+export async function deleteTransaction(id: string) {
+  await query(`DELETE FROM transactions WHERE id = $1`, [id]);
 }

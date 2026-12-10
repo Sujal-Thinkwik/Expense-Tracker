@@ -38,7 +38,6 @@ const rateLimiter = rateLimit({
   },
 });
 
-
 const port = Number(process.env.PORT ?? 5000);
 const baseUrl =
   process.env.ENV === "production"
@@ -52,12 +51,11 @@ const apiPrefix = `/api/${version}`;
 
 app.use(cors());
 
-// API docs (Swagger UI). Mounted before the rate limiter so loading the
-// docs page doesn't use up the request limit.
 const openApiSpec = buildOpenApiSpec(`${baseUrl}${apiPrefix}`);
 app.get("/api-docs.json", (_req: Request, res: Response) => {
   res.json(openApiSpec);
 });
+
 app.use(
   "/api-docs",
   swaggerUi.serve,

@@ -5,9 +5,6 @@ dotenv.config();
 
 const { Pool, types } = pg;
 
-// By default pg returns NUMERIC (money) as a string, and DATE as a JS Date at
-// local midnight (which can shift the day). Return them as a plain number and
-// a "YYYY-MM-DD" string instead, so queries don't need casts.
 types.setTypeParser(types.builtins.NUMERIC, (value) => parseFloat(value));
 types.setTypeParser(types.builtins.DATE, (value) => value);
 

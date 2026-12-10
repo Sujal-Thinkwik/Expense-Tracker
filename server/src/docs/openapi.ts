@@ -1,15 +1,8 @@
 import { z } from "zod";
 import { categorySchema } from "../validators/category.schema.js";
-import { transactionSchema } from "../validators/transaction.schema.js";
+import { transactionPatchSchema, transactionSchema } from "../validators/transaction.schema.js";
 import { changePasswordSchema, profileSchema } from "../validators/user.schema.js";
 import { createBudgetSchema, updateBudgetSchema } from "../validators/budget.schema.js";
-
-/**
- * OpenAPI 3.1 description of the API, served by Swagger UI at /api-docs.
- *
- * Category request bodies are generated from the same zod schemas the controllers validate with, so the docs can't drift
- * from the real rules. When you add a route, add it to `paths` below.
- */
 
 /** zod schema -> OpenAPI schema (drops the $schema key and long regexes). */
 const fromZod = (schema: z.ZodType, example: Record<string, unknown>) => {
@@ -104,10 +97,10 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
   servers: [{ url: serverUrl }],
   tags: [
     { name: "Auth", description: "Sign up, sign in, refresh and logout" },
-    { name: "Categories", description: "Credit and debit categories" },
-    { name: "Transactions", description: "Money in (credit) and out (debit)" },
     { name: "Dashboard", description: "Everything the dashboard shows, in one call" },
+    { name: "Transactions", description: "Money in (credit) and out (debit)" },
     { name: "Budgets", description: "Monthly spending limits per debit category" },
+    { name: "Categories", description: "Credit and debit categories" },
     { name: "Settings", description: "Your profile and password" },
   ],
   components: {
@@ -268,6 +261,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
         method: "BANK",
         note: "December salary",
       }),
+      TransactionPatch: fromZod(transactionPatchSchema, { amount: 250, note: "Dinner with friends" }),
       Transaction: {
         type: "object",
         properties: {
@@ -498,6 +492,24 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
                     month: { type: "string", example: "Jan" },
                     credit: { type: "number", example: 45000 },
                     debit: { type: "number", example: 18500 },
+                  },
+                },
+              },
+              thisMonth: {
+                type: "object",
+                description: "The current month (whatever `year` is), one entry per day; days without transactions are 0.",
+                properties: {
+                  month: { type: "string", example: "2026-12" },
+                  days: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        day: { type: "string", example: "5 Dec" },
+                        credit: { type: "number", example: 0 },
+                        debit: { type: "number", example: 1200 },
+                      },
+                    },
                   },
                 },
               },
@@ -746,6 +758,43 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             "VALIDATION_ERROR",
             { categoryId: "Choose a credit category" },
           ),
+          ...authErrors,
+        },
+      },
+    },
+    "/transactions/{id}": {
+      parameters: [idParam],
+      patch: {
+        tags: ["Transactions"],
+        summary: "Update a transaction",
+        description:
+          "Send only the fields to change (at least one); the rest keep their saved values. " +
+          "`note: null` (or \"\") clears the note. After merging, `categoryId` must be one of your categories, " +
+          "of the same type as the transaction.",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("TransactionPatch"),
+        responses: {
+          200: ok("Transaction updated", ref("Transaction")),
+          400: fail(
+            "Invalid field, or the category is missing or of the other type.",
+            "Choose a debit category",
+            "VALIDATION_ERROR",
+            { categoryId: "Choose a debit category" },
+          ),
+          404: fail("No such transaction for this user.", "Transaction not found", "NOT_FOUND"),
+          ...authErrors,
+        },
+      },
+      delete: {
+        tags: ["Transactions"],
+        summary: "Delete a transaction",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Transaction deleted", {
+            type: "object",
+            properties: { id: { type: "string", format: "uuid" } },
+          }),
+          404: fail("No such transaction for this user.", "Transaction not found", "NOT_FOUND"),
           ...authErrors,
         },
       },

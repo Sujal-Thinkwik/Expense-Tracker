@@ -40,7 +40,7 @@ export const getCategoryColumns = (
     key: "action",
     header: "Action",
     align: "center",
-    width: 80,
+    width: 120,
     render: (category) => <CategoryRowMenu category={category} onDelete={onDelete} />,
   },
 ];

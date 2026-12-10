@@ -1,22 +1,26 @@
 "use client";
 
+import { openConfirmModal } from "@/common/AppModal";
 import AppTable from "@/common/AppTable";
 import PageHeading from "@/common/PageHeading";
 import { getErrorMessage } from "@/services/getErrorMessage";
 import {
+  useDeleteTransactionMutation,
   useGetTransactionSummaryQuery,
   useGetTransactionsQuery,
 } from "@/services/transaction.service";
 import { Alert, Button, Card, Group, Stack } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { IoArrowDownOutline, IoArrowUpOutline } from "react-icons/io5";
+import { toast } from "sonner";
 import { openTransactionForm } from "./form/TransactionForm";
 import TransactionEmptyState from "./list/TransactionEmptyState";
-import { transactionColumns } from "./list/transactionColumns";
+import { getTransactionColumns } from "./list/transactionColumns";
 import TransactionToolbar from "./list/TransactionToolbar";
 import TransactionSummary from "./summary/TransactionSummary";
-import type { TransactionFilter } from "./transaction.types";
+import type { Transaction, TransactionFilter } from "./transaction.types";
+import { formatCurrency, formatDate } from "./transaction.utils";
 
 const PAGE_SIZE = 10;
 
@@ -51,6 +55,39 @@ const TransactionHistory = () => {
     setSearch(value);
     setPage(1);
   }, []);
+
+  const [deleteTransaction] = useDeleteTransactionMutation();
+
+  // Stable (useCallback), so the columns below and the memoised rows stay the same.
+  const confirmDelete = useCallback(
+    (transaction: Transaction) =>
+      openConfirmModal({
+        title: "Delete transaction",
+        message: (
+          <>
+            Delete the {transaction.type === "CREDIT" ? "credit" : "debit"} of{" "}
+            <b>{formatCurrency(transaction.amount)}</b> ({transaction.category.name},{" "}
+            {formatDate(transaction.date)})? Balances after it will change. This can&apos;t be undone.
+          </>
+        ),
+        confirmLabel: "Delete",
+        color: "red",
+        onConfirm: async () => {
+          try {
+            const response = await deleteTransaction(transaction.id).unwrap();
+            toast.success(response.message);
+            // Deleting the last row of a page: go back one page.
+            if (rows.length === 1 && page > 1) setPage(page - 1);
+          } catch (error) {
+            toast.error(getErrorMessage(error, "Could not delete the transaction"));
+            throw error; // keep the dialog open
+          }
+        },
+      }),
+    [deleteTransaction, rows.length, page],
+  );
+
+  const columns = useMemo(() => getTransactionColumns(confirmDelete), [confirmDelete]);
 
   return (
     <Stack gap="lg">
@@ -103,13 +140,13 @@ const TransactionHistory = () => {
         />
         <AppTable
           data={rows}
-          columns={transactionColumns}
+          columns={columns}
           getRowId={(row) => row.id}
           loading={list.isLoading}
           fetching={list.isFetching}
           error={list.error ? getErrorMessage(list.error, "Could not load transactions") : null}
           emptyState={<TransactionEmptyState filtered={filtered} />}
-          minWidth={860}
+          minWidth={930}
           pagination={
             pagination && {
               page: pagination.page,

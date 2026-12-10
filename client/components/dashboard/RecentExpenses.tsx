@@ -89,7 +89,7 @@ type RecentExpensesProps = {
 
 /** The latest debits, with a link to the full Transaction History. */
 const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
-  const [selected, setSelected] = useState<RowId[]>([]);
+  // const [selected, setSelected] = useState<RowId[]>([]);
   const [sort, setSort] = useState<SortDirection | null>(null);
 
   const sorted = useMemo(() => {
@@ -123,7 +123,7 @@ const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
         getRowLabel={(row) => `${row.category.name} ${formatCurrency(row.amount)}`}
         loading={loading}
         minWidth={700}
-        selection={{ selected, onChange: setSelected }}
+        // selection={{ selected, onChange: setSelected }}
         sort={{
           key: sort ? "amount" : null,
           direction: sort,
@@ -139,11 +139,11 @@ const RecentExpenses = ({ rows = [], loading }: RecentExpensesProps) => {
         }
       />
 
-      {selected.length > 0 && (
+      {/* {selected.length > 0 && (
         <Text fz="sm" c="dimmed" mt="sm">
           {selected.length} selected
         </Text>
-      )}
+      )} */}
     </Card>
   );
 };

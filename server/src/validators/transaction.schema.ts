@@ -24,6 +24,30 @@ export const transactionSchema = z.object({
 
 export type TransactionInput = z.infer<typeof transactionSchema>;
 
+/**
+ * Body of PATCH /transactions/:id: only the fields to change (at least one).
+ * No defaults here, so a missing field means "keep it", not "reset it".
+ */
+export const transactionPatchSchema = z
+  .object({
+    type: transactionSchema.shape.type,
+    amount: transactionSchema.shape.amount,
+    categoryId: transactionSchema.shape.categoryId,
+    date: transactionSchema.shape.date,
+    method: paymentMethodSchema,
+    // null or "" clears the note.
+    note: z
+      .string()
+      .trim()
+      .max(255, "Keep the note under 255 characters")
+      .nullable()
+      .transform((value) => value || null),
+  })
+  .partial()
+  .refine((body) => Object.keys(body).length > 0, { error: "Send at least one field to change" });
+
+export type TransactionPatch = z.infer<typeof transactionPatchSchema>;
+
 /** Query string of GET /transactions. Bad values fall back to defaults. */
 export const transactionListQuerySchema = z.object({
   type: transactionTypeSchema.optional().catch(undefined),

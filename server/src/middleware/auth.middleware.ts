@@ -45,9 +45,9 @@ export const requireAuth = async (
       );
     return;
   }
-
   // Tokens issued before "ver" existed count as version 0.
   const currentVersion = await getTokenVersion(payload.sub!);
+  
   if (currentVersion === null || (payload.ver ?? 0) !== currentVersion) {
     res
       .status(401)

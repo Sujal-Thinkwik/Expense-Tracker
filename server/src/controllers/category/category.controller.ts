@@ -72,6 +72,7 @@ export const deleteCategoryController = async (req: Request<{ id: string }>, res
   try {
     await deleteCategory(existing.id);
   } catch (error) {
+    console.log("Error deleting category:", error);
     if (isForeignKeyViolation(error)) {
       res
         .status(409)

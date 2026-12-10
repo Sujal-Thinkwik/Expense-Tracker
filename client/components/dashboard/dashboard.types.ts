@@ -8,6 +8,8 @@ export type Dashboard = {
   };
   /** One entry per month of the year. */
   monthly: { month: string; credit: number; debit: number }[];
+  /** The current month ("YYYY-MM"), one entry per day, e.g. { day: "5 Dec", ... }. */
+  thisMonth: { month: string; days: { day: string; credit: number; debit: number }[] };
   /** Spending per category over the year, biggest first. */
   byCategory: { name: string; color: string; spent: number }[];
   /** Latest 5 debits. */

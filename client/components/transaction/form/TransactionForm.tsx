@@ -2,7 +2,10 @@
 
 import { closeAppModal, openAppModal } from "@/common/AppModal";
 import { getErrorMessage, getFieldErrors } from "@/services/getErrorMessage";
-import { useCreateTransactionMutation } from "@/services/transaction.service";
+import {
+  useCreateTransactionMutation,
+  useUpdateTransactionMutation,
+} from "@/services/transaction.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Group, NumberInput, Select, SimpleGrid, Stack, Textarea } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
@@ -12,6 +15,7 @@ import { toast } from "sonner";
 import {
   PAYMENT_METHOD_OPTIONS,
   type PaymentMethod,
+  type Transaction,
   type TransactionType,
 } from "../transaction.types";
 import { todayISO } from "../transaction.utils";
@@ -27,32 +31,68 @@ const COPY: Record<TransactionType, { title: string; submit: string; color: stri
   DEBIT: { title: "Debit amount", submit: "Add debit", color: "red", toast: "Debit added" },
 };
 
+// Wording when editing instead of adding.
+const EDIT_COPY: Record<TransactionType, { title: string; submit: string; toast: string }> = {
+  CREDIT: { title: "Edit credit", submit: "Save changes", toast: "Credit updated" },
+  DEBIT: { title: "Edit debit", submit: "Save changes", toast: "Debit updated" },
+};
+
 const FIELDS = ["amount", "categoryId", "date", "method", "note"] as const;
 
 
 type TransactionFormProps = {
   type: TransactionType;
+  /** Given when editing: the form starts with its values and saves over it. */
+  transaction?: Transaction;
   onDone: () => void;
 };
 
-/** Form for one credit or debit. Shown in a modal via openTransactionForm(). */
-const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
-  const [createTransaction, { isLoading }] = useCreateTransactionMutation();
-  const copy = COPY[type];
+/** Form to add or edit one credit or debit. Shown in a modal via openTransactionForm(). */
+const TransactionForm = ({ type, transaction, onDone }: TransactionFormProps) => {
+  const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
+  const [updateTransaction, { isLoading: isUpdating }] = useUpdateTransactionMutation();
+  const copy = transaction ? { ...COPY[type], ...EDIT_COPY[type] } : COPY[type];
   const today = todayISO();
 
-  const { control, handleSubmit, setError } = useForm<
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { dirtyFields },
+  } = useForm<
     TransactionFormInput,
     unknown,
     TransactionFormValues
   >({
     resolver: zodResolver(transactionFormSchema),
-    defaultValues: { amount: "", categoryId: "", date: today, method: "UPI", note: "" },
+    defaultValues: transaction
+      ? {
+          amount: transaction.amount,
+          categoryId: transaction.category.id,
+          date: transaction.date,
+          method: transaction.method,
+          note: transaction.note ?? "",
+        }
+      : { amount: "", categoryId: "", date: today, method: "UPI", note: "" },
   });
 
   const onSubmit = async (values: TransactionFormValues) => {
     try {
-      await createTransaction({ type, ...values, note: values.note || null }).unwrap();
+      const input = { type, ...values, note: values.note || null };
+      if (transaction) {
+        // PATCH sends only the fields that were changed in the form.
+        const changes = Object.fromEntries(
+          FIELDS.filter((field) => dirtyFields[field]).map((field) => [field, input[field]]),
+        );
+        if (Object.keys(changes).length === 0) {
+          toast.info("Nothing to save");
+          onDone();
+          return;
+        }
+        await updateTransaction({ id: transaction.id, ...changes }).unwrap();
+      } else {
+        await createTransaction(input).unwrap();
+      }
       toast.success(copy.toast);
       onDone();
     } catch (error) {
@@ -61,7 +101,9 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
       for (const field of FIELDS) {
         if (details[field]) setError(field, { message: details[field] });
       }
-      toast.error(getErrorMessage(error, "Could not add the transaction"));
+      toast.error(
+        getErrorMessage(error, transaction ? "Could not save the transaction" : "Could not add the transaction"),
+      );
     }
   };
 
@@ -135,6 +177,7 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
                 withAsterisk={true}
                 onChange={(value) => value && field.onChange(value as PaymentMethod)}
                 allowDeselect={false}
+                checkIconPosition="right"
                 comboboxProps={{ withinPortal: true }}
               />
             )}
@@ -160,7 +203,7 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
           <Button variant="default" onClick={onDone}>
             Cancel
           </Button>
-          <Button type="submit" color={copy.color} loading={isLoading}>
+          <Button type="submit" color={copy.color} loading={isCreating || isUpdating}>
             {copy.submit}
           </Button>
         </Group>
@@ -169,11 +212,13 @@ const TransactionForm = ({ type, onDone }: TransactionFormProps) => {
   );
 };
 
-/** Opens the credit or debit form in the app modal. */
-export const openTransactionForm = (type: TransactionType) => {
+/** Opens the credit or debit form in the app modal; pass a transaction to edit it. */
+export const openTransactionForm = (type: TransactionType, transaction?: Transaction) => {
   const id = openAppModal({
-    title: COPY[type].title,
-    children: <TransactionForm type={type} onDone={() => closeAppModal(id)} />,
+    title: transaction ? EDIT_COPY[type].title : COPY[type].title,
+    children: (
+      <TransactionForm type={type} transaction={transaction} onDone={() => closeAppModal(id)} />
+    ),
   });
   return id;
 };

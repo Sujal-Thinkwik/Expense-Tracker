@@ -29,7 +29,11 @@ const DashboardContent = () => {
 
       <Grid gap="lg">
         <GridCol span={{ base: 12, lg: 8 }}>
-          <IncomeExpenseChart monthly={data?.monthly} loading={isLoading} />
+          <IncomeExpenseChart
+            monthly={data?.monthly}
+            thisMonth={data?.thisMonth}
+            loading={isLoading}
+          />
         </GridCol>
         <GridCol span={{ base: 12, lg: 4 }}>
           <SpendingByCategoryChart byCategory={data?.byCategory} year={data?.year} loading={isLoading} />

@@ -1,8 +1,9 @@
 import type { AppTableColumn } from "@/common/AppTable";
 import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
 import { Group, Text } from "@mantine/core";
-import { type LedgerRow, PAYMENT_METHOD_LABEL } from "../transaction.types";
+import { type LedgerRow, PAYMENT_METHOD_LABEL, type Transaction } from "../transaction.types";
 import { formatCurrency, formatDate } from "../transaction.utils";
+import TransactionRowMenu from "./TransactionRowMenu";
 
 const Amount = ({ value, color }: { value: number | null; color: string }) =>
   value === null ? (
@@ -15,8 +16,10 @@ const Amount = ({ value, color }: { value: number | null; color: string }) =>
     </Text>
   );
 
-/** Statement-style columns: credit and debit apart, then the running balance. */
-export const transactionColumns: AppTableColumn<LedgerRow>[] = [
+/** Statement-style columns: credit and debit apart, the running balance, then the ⋮ actions. */
+export const getTransactionColumns = (
+  onDelete: (transaction: Transaction) => void,
+): AppTableColumn<LedgerRow>[] => [
   {
     key: "date",
     header: "Date",
@@ -78,5 +81,12 @@ export const transactionColumns: AppTableColumn<LedgerRow>[] = [
         {formatCurrency(row.balance)}
       </Text>
     ),
+  },
+  {
+    key: "actions",
+    header: "Action",
+    align: "center",
+    width: 120,
+    render: (row) => <TransactionRowMenu transaction={row} onDelete={onDelete} />,
   },
 ];

@@ -47,6 +47,18 @@ const transactionApi = apiService.injectEndpoints({
       // Budgets show how much was spent, so refresh them too.
       invalidatesTags: ["Transaction", "Budget"],
     }),
+    // PATCH: only the changed fields; refreshes the cards, table, dashboard and budgets.
+    updateTransaction: builder.mutation<
+      ApiResponse<Transaction>,
+      Partial<TransactionInput> & { id: string }
+    >({
+      query: ({ id, ...changes }) => ({ url: `/transactions/${id}`, method: "PATCH", body: changes }),
+      invalidatesTags: ["Transaction", "Budget"],
+    }),
+    deleteTransaction: builder.mutation<ApiResponse<{ id: string }>, string>({
+      query: (id) => ({ url: `/transactions/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Transaction", "Budget"],
+    }),
   }),
 });
 
@@ -54,4 +66,6 @@ export const {
   useGetTransactionSummaryQuery,
   useGetTransactionsQuery,
   useCreateTransactionMutation,
+  useUpdateTransactionMutation,
+  useDeleteTransactionMutation,
 } = transactionApi;
