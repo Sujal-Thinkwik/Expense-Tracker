@@ -27,7 +27,7 @@ type IncomeExpenseChartProps = {
 
 /** Income vs expenses: per month of the selected year, or per day of this month. */
 const IncomeExpenseChart = ({ monthly, thisMonth, loading }: IncomeExpenseChartProps) => {
-  const [range, setRange] = useState("Full year");
+  const [range, setRange] = useState(THIS_MONTH);
 
   // The API sends credit/debit; the chart labels them Income/Expenses.
   // "month" is the x-axis label: "Jan" for a month, "5 Dec" for a day.
@@ -59,21 +59,6 @@ const IncomeExpenseChart = ({ monthly, thisMonth, loading }: IncomeExpenseChartP
           variant="filled"
         />
       </Group>
-
-      {/* <Group gap="lg" mb="md">
-        {series.map((s) => (
-          <Group key={s.name} gap={6}>
-            <ColorSwatch
-              color={`var(--mantine-color-${s.color.replace(".", "-")})`}
-              size={12}
-              withShadow={false}
-            />
-            <Text fz="sm" fw={500}>
-              {s.name}
-            </Text>
-          </Group>
-        ))}
-      </Group> */}
 
       {loading ? (
         <Skeleton h={240} radius="md" />
