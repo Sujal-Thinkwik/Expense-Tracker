@@ -68,6 +68,17 @@ export async function createPassword(id: string, passwordHash: string): Promise<
   return result.rows[0];
 }
 
+/** Turns two-factor sign-in on or off. */
+export async function setTwoFactor(id: string, enabled: boolean): Promise<UserRecord> {
+  const result = await query<UserRecord>(
+    `UPDATE users SET two_factor_enabled = $2, updated_at = NOW()
+     WHERE id = $1
+     RETURNING ${USER_COLUMNS}`,
+    [id, enabled],
+  );
+  return result.rows[0];
+}
+
 /** Current token version, or null if the user no longer exists. */
 export async function getTokenVersion(userId: string): Promise<number | null> {
   const result = await query<{ tokenVersion: number }>(

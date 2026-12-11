@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
   token_version INTEGER NOT NULL DEFAULT 0,
   -- TRUE for a new sign-up until they create their password on first sign-in.
   is_first_time BOOLEAN NOT NULL DEFAULT FALSE,
+  -- When TRUE, sign-in also needs a one-time code sent by email.
+  two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ(6) DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ(6) DEFAULT CURRENT_TIMESTAMP
 );
@@ -20,6 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
 -- For databases created before is_first_time existed (existing users count as not first-time).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_first_time BOOLEAN NOT NULL DEFAULT FALSE;
+-- For databases created before two-factor sign-in existed (off for everyone).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE;
 
 -- Whether money comes in (salary) or goes out (rent).
 DO $$

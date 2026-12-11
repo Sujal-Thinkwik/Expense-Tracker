@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
+import type { UserRecord } from "../../models/user.model.js";
 import { findUserByEmail } from "../../services/user.service.js";
 import {
   generateAccessToken,
@@ -8,6 +9,26 @@ import {
 } from "../../utils/jwt.js";
 
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";
+import { sendSignInCode } from "./twoFactor.controller.js";
+
+/** The user and a fresh token pair: what a finished sign-in returns. */
+export const signedInData = (user: UserRecord) => ({
+  user: {
+    id: user.id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    // True on the first sign-in after registering: the app asks them to create a password.
+    isFirstTime: user.isFirstTime,
+    twoFactorEnabled: user.twoFactorEnabled,
+    createdAt: user.createdAt,
+  },
+  token: {
+    accessToken: generateAccessToken(String(user.id), user.tokenVersion),
+    refreshToken: generateRefreshToken(String(user.id), user.tokenVersion),
+    tokenExpiry: getTokenExpiry(),
+  },
+});
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
@@ -39,28 +60,13 @@ export const signinController = async (
       return;
     }
 
-    const accessToken = generateAccessToken(String(user.id), user.tokenVersion);
-    const refreshToken = generateRefreshToken(String(user.id), user.tokenVersion);
-    const tokenExpiry = getTokenExpiry();
+    // Two-factor on: the password was right, but tokens come only after the emailed code.
+    if (user.twoFactorEnabled) {
+      await sendSignInCode(user, res);
+      return;
+    }
 
-    res.status(200).json(
-      successResponse("User signed in successfully", {
-        user: {
-          id: user.id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          // True on the first sign-in after registering: the app asks them to create a password.
-          isFirstTime: user.isFirstTime,
-          createdAt: user.createdAt,
-        },
-        token: {
-          accessToken,
-          refreshToken,
-          tokenExpiry,
-        },
-      }),
-    );
+    res.status(200).json(successResponse("User signed in successfully", signedInData(user)));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
 

@@ -26,6 +26,57 @@ export type TokenResponse = {
   tokenExpiry: string | number;
 };
 
+export type SignedInData = { user: IUserProfile; token: TokenResponse };
+
+/** Sign-in with two-factor on: no tokens yet, a code was emailed instead. */
+export type TwoFactorChallenge = {
+  twoFactorRequired: true;
+  challengeToken: string;
+  /** Where the code went, masked, e.g. "as•••••@gmail.com". */
+  email: string;
+  /** Seconds until the code stops working. */
+  expiresIn: number;
+};
+
+/**
+ * Once a sign-in finishes (password, or password + code), saves the user and
+ * tokens. Does nothing for a two-factor challenge, which has no tokens yet.
+ */
+const saveSignIn = async (
+  _arg: unknown,
+  {
+    dispatch,
+    queryFulfilled,
+  }: {
+    dispatch: (action: unknown) => unknown;
+    queryFulfilled: Promise<{ data: ApiResponse<SignedInData | TwoFactorChallenge> }>;
+  },
+) => {
+  const { data } = await queryFulfilled.catch(() => ({ data: null }));
+  const result = data?.data;
+  if (!data?.success || !result || !("token" in result)) return;
+
+  const { user, token } = result;
+  dispatch(
+    SET_AUTH_USER({
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      isFirstTime: user.isFirstTime ?? false,
+      twoFactorEnabled: user.twoFactorEnabled ?? false,
+      createdAt: user.createdAt,
+    }),
+  );
+  dispatch(
+    SET_AUTH_TOKEN({
+      access: token.accessToken,
+      refresh: token.refreshToken,
+      expires: token.tokenExpiry,
+    }),
+  );
+};
+
 export const authApi = apiService.injectEndpoints({
   endpoints: (builder) => ({
     signUp: builder.mutation<ApiResponse<{ userId?: number }>, SignUpRequest>({
@@ -35,8 +86,9 @@ export const authApi = apiService.injectEndpoints({
         body,
       }),
     }),
+    // Signs in, or (two-factor on) emails a code and returns a challenge instead of tokens.
     signIn: builder.mutation<
-      ApiResponse<{ user: IUserProfile; token: TokenResponse }>,
+      ApiResponse<SignedInData | TwoFactorChallenge>,
       { email: string; password: string }
     >({
       query: (body) => ({
@@ -44,37 +96,19 @@ export const authApi = apiService.injectEndpoints({
         method: "POST",
         body,
       }),
-
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-
-          if (data.success && data.data) {
-            const { user, token } = data.data;
-
-            dispatch(
-              SET_AUTH_USER({
-                id: user.id,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                email: user.email,
-                isFirstTime: user.isFirstTime ?? false,
-                createdAt: user.createdAt,
-              }),
-            );
-
-            dispatch(
-              SET_AUTH_TOKEN({
-                access: token.accessToken,
-                refresh: token.refreshToken,
-                expires: token.tokenExpiry,
-              }),
-            );
-          }
-        } catch (error) {
-          console.log("Signin failed:", error);
-        }
-      },
+      onQueryStarted: saveSignIn,
+    }),
+    // Second step of a two-factor sign-in: the emailed code.
+    verifyOtp: builder.mutation<
+      ApiResponse<SignedInData>,
+      { challengeToken: string; code: string }
+    >({
+      query: (body) => ({ url: "/auth/verify-otp", method: "POST", body }),
+      onQueryStarted: saveSignIn,
+    }),
+    // Emails a new code; the old code and challenge stop working.
+    resendOtp: builder.mutation<ApiResponse<TwoFactorChallenge>, { challengeToken: string }>({
+      query: (body) => ({ url: "/auth/resend-otp", method: "POST", body }),
     }),
     logout: builder.mutation<ApiResponse<null>, void>({
       query: () => ({ url: "/auth/logout", method: "POST" }),
@@ -82,4 +116,10 @@ export const authApi = apiService.injectEndpoints({
   }),
 });
 
-export const { useSignUpMutation, useSignInMutation, useLogoutMutation } = authApi;
+export const {
+  useSignUpMutation,
+  useSignInMutation,
+  useVerifyOtpMutation,
+  useResendOtpMutation,
+  useLogoutMutation,
+} = authApi;

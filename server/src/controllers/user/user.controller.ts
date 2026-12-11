@@ -6,6 +6,7 @@ import {
   createPassword,
   findUserById,
   incrementTokenVersion,
+  setTwoFactor,
   updatePassword,
   updateUserName,
 } from "../../services/user.service.js";
@@ -16,6 +17,7 @@ import {
   changePasswordSchema,
   createPasswordSchema,
   profileSchema,
+  twoFactorSchema,
 } from "../../validators/user.schema.js";
 
 /** The user as the API returns it (never the password hash). */
@@ -25,6 +27,7 @@ const toPublicUser = (user: UserRecord) => ({
   lastName: user.lastName,
   email: user.email,
   isFirstTime: user.isFirstTime,
+  twoFactorEnabled: user.twoFactorEnabled,
   createdAt: user.createdAt,
 });
 
@@ -93,6 +96,20 @@ export const createPasswordController = async (req: Request, res: Response) => {
   const passwordHash = await bcrypt.hash(data.password, 10);
   const updated = await createPassword(user.id, passwordHash);
   res.json(successResponse("Password created", toPublicUser(updated)));
+};
+
+// PUT /users/me/two-factor  { enabled }  -> turn two-factor sign-in on or off
+export const twoFactorController = async (req: Request, res: Response) => {
+  const data = parseBody(twoFactorSchema, req.body, res);
+  if (!data) return;
+
+  const user = await setTwoFactor(getUserId(res), data.enabled);
+  res.json(
+    successResponse(
+      data.enabled ? "Two-factor sign-in turned on" : "Two-factor sign-in turned off",
+      toPublicUser(user),
+    ),
+  );
 };
 
 // POST /users/me/sign-out-others  -> end every session except this one

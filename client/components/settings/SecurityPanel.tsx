@@ -2,12 +2,15 @@
 
 import { openConfirmModal } from "@/common/AppModal";
 import { getErrorMessage } from "@/services/getErrorMessage";
-import { useSignOutOthersMutation } from "@/services/user.service";
-import { Button, Group, List, Stack, Text, ThemeIcon } from "@mantine/core";
+import { useSetTwoFactorMutation, useSignOutOthersMutation } from "@/services/user.service";
+import { useAppSelector } from "@/store";
+import { Badge, Button, Group, List, Stack, Switch, Text, ThemeIcon } from "@mantine/core";
 import {
   IoKeyOutline,
   IoLaptopOutline,
   IoLogOutOutline,
+  IoMailOutline,
+  IoShieldCheckmarkOutline,
   IoTimeOutline,
 } from "react-icons/io5";
 import { toast } from "sonner";
@@ -28,9 +31,31 @@ const HOW_IT_WORKS = [
   },
 ];
 
-/** Security tab: end other sessions, and how sign-in works. */
+/** Security tab: two-step verification, end other sessions, and how sign-in works. */
 const SecurityPanel = () => {
   const [signOutOthers] = useSignOutOthersMutation();
+  const [setTwoFactor, { isLoading: isSavingTwoFactor }] = useSetTwoFactorMutation();
+  const user = useAppSelector((state) => state.app.auth.user);
+  const twoFactorEnabled = !!user?.twoFactorEnabled;
+
+  const confirmTwoFactor = (enabled: boolean) =>
+    openConfirmModal({
+      title: enabled ? "Turn on two-step verification?" : "Turn off two-step verification?",
+      message: enabled
+        ? `Each time you sign in, we'll email a 6-digit code to ${user?.email ?? "your email"}. You'll need it as well as your password.`
+        : "You'll sign in with just your password. Anyone who learns it could get into your account.",
+      confirmLabel: enabled ? "Turn on" : "Turn off",
+      color: enabled ? "primary" : "red",
+      onConfirm: async () => {
+        try {
+          const response = await setTwoFactor({ enabled }).unwrap();
+          toast.success(response.message);
+        } catch (error) {
+          toast.error(getErrorMessage(error, "Could not update two-step verification"));
+          throw error; // keep the dialog open
+        }
+      },
+    });
 
   const confirmSignOutOthers = () =>
     openConfirmModal({
@@ -52,6 +77,44 @@ const SecurityPanel = () => {
 
   return (
     <Stack gap="lg">
+      <SettingsSection
+        title="Two-step verification"
+        description="Add a second check: a code sent to your email each time you sign in."
+      >
+        <Group justify="space-between" wrap="nowrap" align="center" gap="md">
+          <Group gap="md" wrap="nowrap">
+            <ThemeIcon
+              size={44}
+              radius="md"
+              variant="light"
+              color={twoFactorEnabled ? "green" : "gray"}
+            >
+              {twoFactorEnabled ? <IoShieldCheckmarkOutline size={22} /> : <IoMailOutline size={22} />}
+            </ThemeIcon>
+            <div>
+              <Group gap="xs">
+                <Text fw={600}>Email code at sign-in</Text>
+                <Badge size="sm" variant="light" color={twoFactorEnabled ? "green" : "gray"}>
+                  {twoFactorEnabled ? "On" : "Off"}
+                </Badge>
+              </Group>
+              <Text fz="sm" c="dimmed">
+                {twoFactorEnabled
+                  ? `Codes go to ${user?.email}. Each code works once, for 5 minutes.`
+                  : "Only your password is needed to sign in."}
+              </Text>
+            </div>
+          </Group>
+          <Switch
+            size="md"
+            checked={twoFactorEnabled}
+            disabled={isSavingTwoFactor || !user}
+            onChange={(event) => confirmTwoFactor(event.currentTarget.checked)}
+            aria-label="Two-step verification"
+          />
+        </Group>
+      </SettingsSection>
+
       <SettingsSection
         title="Signed-in devices"
         description="Lost a phone or used a shared computer? Sign out everywhere else."

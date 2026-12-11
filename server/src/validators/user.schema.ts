@@ -37,3 +37,10 @@ export const createPasswordSchema = z
   });
 
 export type CreatePasswordInput = z.infer<typeof createPasswordSchema>;
+
+/** Settings: turn two-factor sign-in on or off. */
+export const twoFactorSchema = z.object({
+  enabled: z.boolean({ error: "enabled must be true or false" }),
+});
+
+export type TwoFactorInput = z.infer<typeof twoFactorSchema>;

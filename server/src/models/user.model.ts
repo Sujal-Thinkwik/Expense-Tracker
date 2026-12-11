@@ -7,6 +7,8 @@ export type UserRecord = {
   tokenVersion: number;
   /** True after sign-up until the user creates their password on first sign-in. */
   isFirstTime: boolean;
+  /** When true, sign-in also needs a one-time code sent by email. */
+  twoFactorEnabled: boolean;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -27,6 +29,7 @@ export const USER_COLUMNS = `
   password,
   token_version AS "tokenVersion",
   is_first_time AS "isFirstTime",
+  two_factor_enabled AS "twoFactorEnabled",
   created_at AS "createdAt",
   updated_at AS "updatedAt"
 `;

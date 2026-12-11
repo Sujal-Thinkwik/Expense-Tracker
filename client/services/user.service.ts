@@ -61,6 +61,14 @@ const userApi = apiService.injectEndpoints({
         if (data?.data) dispatch(SET_AUTH_USER(data.data));
       },
     }),
+    // Turns two-factor sign-in on or off; the server returns the updated user.
+    setTwoFactor: builder.mutation<ApiResponse<IUserProfile>, { enabled: boolean }>({
+      query: (body) => ({ url: "/users/me/two-factor", method: "PUT", body }),
+      async onQueryStarted(_body, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled.catch(() => ({ data: null }));
+        if (data?.data) dispatch(SET_AUTH_USER(data.data));
+      },
+    }),
     signOutOthers: builder.mutation<NewTokensResponse, void>({
       query: () => ({ url: "/users/me/sign-out-others", method: "POST" }),
       onQueryStarted: saveNewTokens,
@@ -73,4 +81,5 @@ export const {
   useChangePasswordMutation,
   useCreatePasswordMutation,
   useSignOutOthersMutation,
+  useSetTwoFactorMutation,
 } = userApi;

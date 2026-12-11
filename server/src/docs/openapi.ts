@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { categorySchema } from "../validators/category.schema.js";
 import { transactionPatchSchema, transactionSchema } from "../validators/transaction.schema.js";
-import { changePasswordSchema, createPasswordSchema, profileSchema } from "../validators/user.schema.js";
+import { changePasswordSchema, createPasswordSchema, profileSchema, twoFactorSchema } from "../validators/user.schema.js";
 import { createBudgetSchema, updateBudgetSchema } from "../validators/budget.schema.js";
 
 /** zod schema -> OpenAPI schema (drops the $schema key and long regexes). */
@@ -132,6 +132,11 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
               "DUPLICATE",
               "CATEGORY_IN_USE",
               "TOO_MANY_REQUESTS",
+              "WRONG_CODE",
+              "OTP_EXPIRED",
+              "OTP_INVALID",
+              "OTP_LOCKED",
+              "MAIL_FAILED",
               "INTERNAL_SERVER_ERROR",
             ],
           },
@@ -190,8 +195,38 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             type: "boolean",
             description: "True on the first sign-in after registering; create a password with `POST /users/me/create-password`.",
           },
+          twoFactorEnabled: {
+            type: "boolean",
+            description: "When true, sign-in also needs the code emailed to the user (`POST /auth/verify-otp`).",
+          },
           createdAt: { type: "string", format: "date-time" },
         },
+      },
+      TwoFactorChallenge: {
+        type: "object",
+        description: "Returned by sign-in instead of tokens when two-factor sign-in is on. A code has been emailed.",
+        properties: {
+          twoFactorRequired: { type: "boolean", const: true },
+          challengeToken: {
+            type: "string",
+            description: "Send to `POST /auth/verify-otp` with the emailed code. Holds a hash of the code, never the code.",
+          },
+          email: { type: "string", example: "as•••••••@gmail.com", description: "Where the code was sent (masked)." },
+          expiresIn: { type: "integer", example: 300, description: "Seconds until the code stops working." },
+        },
+      },
+      VerifyOtpInput: {
+        type: "object",
+        required: ["challengeToken", "code"],
+        properties: {
+          challengeToken: { type: "string", description: "From `POST /auth/signin` or `POST /auth/resend-otp`." },
+          code: { type: "string", pattern: "^\\d{6}$", example: "482913", description: "The 6-digit code from the email." },
+        },
+      },
+      ResendOtpInput: {
+        type: "object",
+        required: ["challengeToken"],
+        properties: { challengeToken: { type: "string", description: "The current, unexpired challenge token." } },
       },
       TokenPair: {
         type: "object",
@@ -237,6 +272,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
         password: "myNewPassword1",
         confirmPassword: "myNewPassword1",
       }),
+      TwoFactorInput: fromZod(twoFactorSchema, { enabled: true }),
 
       // ---- Categories ----
       CategoryInput: fromZod(categorySchema, {
@@ -332,15 +368,61 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
       post: {
         tags: ["Auth"],
         summary: "Sign in and get tokens",
+        description:
+          "If the user has two-factor sign-in on, a right password returns a `TwoFactorChallenge` instead of tokens " +
+          "and emails a 6-digit code; finish with `POST /auth/verify-otp`.",
         requestBody: jsonBody("SigninInput"),
+        responses: {
+          200: ok("Signed in, or a sign-in code was emailed", {
+            oneOf: [
+              { type: "object", properties: { user: ref("User"), token: ref("TokenPair") } },
+              ref("TwoFactorChallenge"),
+            ],
+          }),
+          400: fail("Email or password missing.", "Email and password are required"),
+          401: fail("Wrong password.", "Invalid credentials"),
+          404: fail("No account with this email.", "User not found"),
+          502: fail("Two-factor is on and the code email could not be sent.", "We couldn't email your sign-in code. Please try again.", "MAIL_FAILED"),
+          500: authErrors[500],
+        },
+      },
+    },
+    "/auth/verify-otp": {
+      post: {
+        tags: ["Auth"],
+        summary: "Finish a two-factor sign-in with the emailed code",
+        description:
+          "Codes last 5 minutes and aren't stored anywhere; the challenge token proves which code was sent. " +
+          "5 wrong codes end the attempt. A code works once.",
+        requestBody: jsonBody("VerifyOtpInput"),
         responses: {
           200: ok("Signed in", {
             type: "object",
             properties: { user: ref("User"), token: ref("TokenPair") },
           }),
-          400: fail("Email or password missing.", "Email and password are required"),
-          401: fail("Wrong password.", "Invalid credentials"),
-          404: fail("No account with this email.", "User not found"),
+          400: fail("Not 6 digits, or the wrong code.", "Incorrect code. 4 tries left.", "WRONG_CODE", {
+            code: "Incorrect code. 4 tries left.",
+          }),
+          401: fail(
+            "Code expired (`OTP_EXPIRED`) or the challenge token is invalid or already used (`OTP_INVALID`). Sign in again.",
+            "Your code has expired. Please sign in again.",
+            "OTP_EXPIRED",
+          ),
+          429: fail("Too many wrong codes for this attempt. Sign in again.", "Too many wrong codes. Please sign in again.", "OTP_LOCKED"),
+          500: authErrors[500],
+        },
+      },
+    },
+    "/auth/resend-otp": {
+      post: {
+        tags: ["Auth"],
+        summary: "Email a new sign-in code",
+        description: "The previous code and challenge token stop working; use the new `challengeToken` returned.",
+        requestBody: jsonBody("ResendOtpInput"),
+        responses: {
+          200: ok("New code emailed", ref("TwoFactorChallenge")),
+          401: fail("Challenge expired or invalid. Sign in again.", "Your code has expired. Please sign in again.", "OTP_EXPIRED"),
+          502: fail("The code email could not be sent.", "We couldn't email your sign-in code. Please try again.", "MAIL_FAILED"),
           500: authErrors[500],
         },
       },
@@ -687,6 +769,23 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
             "Your password is already created. Change it in Settings.",
             "ALREADY_CREATED",
           ),
+          ...authErrors,
+        },
+      },
+    },
+
+    "/users/me/two-factor": {
+      put: {
+        tags: ["Settings"],
+        summary: "Turn two-factor sign-in on or off",
+        description: "When on, every sign-in also needs a 6-digit code emailed to the account's address.",
+        security: [{ bearerAuth: [] }],
+        requestBody: jsonBody("TwoFactorInput"),
+        responses: {
+          200: ok("Setting saved", ref("User")),
+          400: fail("`enabled` missing or not a boolean.", "enabled must be true or false", "VALIDATION_ERROR", {
+            enabled: "enabled must be true or false",
+          }),
           ...authErrors,
         },
       },

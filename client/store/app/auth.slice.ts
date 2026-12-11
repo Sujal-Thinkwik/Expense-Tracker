@@ -14,6 +14,8 @@ export type IUserProfile = {
   readonly email: string;
   /** True on the first sign-in after registering, until a password is created. */
   readonly isFirstTime?: boolean;
+  /** When true, sign-in also needs a code emailed to the user. */
+  readonly twoFactorEnabled?: boolean;
   readonly createdAt?: string | null;
 };
 
