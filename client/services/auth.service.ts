@@ -72,7 +72,7 @@ export const authApi = apiService.injectEndpoints({
             );
           }
         } catch (error) {
-          console.error("Signin failed:", error);
+          console.log("Signin failed:", error);
         }
       },
     }),
