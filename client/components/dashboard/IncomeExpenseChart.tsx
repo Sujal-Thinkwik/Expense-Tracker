@@ -65,6 +65,7 @@ const IncomeExpenseChart = ({ monthly, thisMonth, loading }: IncomeExpenseChartP
       ) : (
         <LineChart
           h={240}
+          px="md"
           data={data}
           dataKey="month"
           series={series}
