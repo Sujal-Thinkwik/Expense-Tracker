@@ -101,3 +101,14 @@ export async function incrementTokenVersion(userId: string): Promise<number> {
   );
   return result.rows[0]?.tokenVersion ?? 0;
 }
+
+export async function resetUserPassword(id: string, passwordHash: string): Promise<number> {
+  const result = await query<{ tokenVersion: number }>(
+    `UPDATE users
+     SET password = $2, is_first_time = FALSE, token_version = token_version + 1, updated_at = NOW()
+     WHERE id = $1
+     RETURNING token_version AS "tokenVersion"`,
+    [id, passwordHash],
+  );
+  return result.rows[0]?.tokenVersion ?? 0;
+}

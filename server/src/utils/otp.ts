@@ -1,22 +1,11 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 
-/**
- * Two-factor sign-in codes, without storing them in the database.
- *
- * On sign-in a random 6-digit code is emailed to the user. The client gets a
- * short-lived signed "challenge token" holding only a keyed hash of that code,
- * never the code itself. To finish signing in it sends the token back with the
- * code it received by email; the server hashes the code again and compares.
- * Once the token expires the code is useless, so nothing needs deleting.
- *
- * The only thing kept is in memory: wrong-code counts and used challenges,
- * each dropped when its challenge expires.
- */
-
 export const OTP_LENGTH = 6;
+
 /** How long a code works, in seconds (default 5 minutes). */
 export const OTP_TTL_SECONDS = Number(process.env.OTP_EXPIRES_IN ?? 300);
+
 /** Wrong codes allowed per challenge before the user must sign in again. */
 const MAX_ATTEMPTS = 5;
 

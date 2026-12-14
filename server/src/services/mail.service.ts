@@ -30,14 +30,19 @@ type Provider = "sendgrid" | "smtp" | "log";
 
 const { SENDGRID_API_KEY, SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
 const SMTP_PORT = Number(process.env.SMTP_PORT ?? 587);
-const MAIL_FROM = process.env.MAIL_FROM ?? SMTP_USER ?? "Expense Tracker <no-reply@example.com>";
+const MAIL_FROM =
+  process.env.MAIL_FROM ??
+  SMTP_USER ??
+  "Expense Tracker <no-reply@example.com>";
 
 const provider: Provider = (() => {
   const chosen = process.env.MAIL_PROVIDER?.toLowerCase();
   if (chosen === "sendgrid" && SENDGRID_API_KEY) return "sendgrid";
   if (chosen === "smtp" && SMTP_HOST) return "smtp";
   if (chosen) {
-    console.warn(`[mail] MAIL_PROVIDER=${chosen} is missing its settings; mails will be logged, not sent.`);
+    console.warn(
+      `[mail] MAIL_PROVIDER=${chosen} is missing its settings; mails will be logged, not sent.`,
+    );
     return "log";
   }
   if (SENDGRID_API_KEY) return "sendgrid";
@@ -53,15 +58,22 @@ const transporter: Transporter | null =
         host: SMTP_HOST,
         port: SMTP_PORT,
         // 465 uses TLS from the start; 587 upgrades with STARTTLS.
-        secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : SMTP_PORT === 465,
+        secure: process.env.SMTP_SECURE
+          ? process.env.SMTP_SECURE === "true"
+          : SMTP_PORT === 465,
         auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
       })
     : null;
 
 /** SendGrid's own explanation from a failed request, e.g. "The from address does not match a verified Sender Identity". */
 const sendGridReason = (error: unknown) => {
-  const body = (error as ResponseError).response?.body as { errors?: { message?: string }[] } | undefined;
-  return body?.errors?.map((e) => e.message).join("; ") || (error instanceof Error ? error.message : String(error));
+  const body = (error as ResponseError).response?.body as
+    | { errors?: { message?: string }[] }
+    | undefined;
+  return (
+    body?.errors?.map((e) => e.message).join("; ") ||
+    (error instanceof Error ? error.message : String(error))
+  );
 };
 
 /**
@@ -78,17 +90,35 @@ export async function sendMail<Name extends MailTemplateName>(
 
   if (provider === "sendgrid") {
     try {
-      const [response] = await sgMail.send({ from: MAIL_FROM, to, subject, text, html });
-      console.log(`[mail] Sent "${template}" to ${to} via SendGrid (${response.headers["x-message-id"] ?? response.statusCode})`);
+      const [response] = await sgMail.send({
+        from: MAIL_FROM,
+        to,
+        subject,
+        text,
+        html,
+      });
+      console.log(
+        `[mail] Sent "${template}" to ${to} via SendGrid (${response.headers["x-message-id"] ?? response.statusCode})`,
+      );
     } catch (error) {
-      throw new Error(`SendGrid rejected "${template}" to ${to}: ${sendGridReason(error)}`);
+      throw new Error(
+        `SendGrid rejected "${template}" to ${to}: ${sendGridReason(error)}`,
+      );
     }
     return;
   }
 
   if (provider === "smtp" && transporter) {
-    const info = await transporter.sendMail({ from: MAIL_FROM, to, subject, text, html });
-    console.log(`[mail] Sent "${template}" to ${to} via SMTP (${info.messageId})`);
+    const info = await transporter.sendMail({
+      from: MAIL_FROM,
+      to,
+      subject,
+      text,
+      html,
+    });
+    console.log(
+      `[mail] Sent "${template}" to ${to} via SMTP (${info.messageId})`,
+    );
     return;
   }
 

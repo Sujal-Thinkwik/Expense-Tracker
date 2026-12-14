@@ -1,5 +1,6 @@
 import type { RenderedMail } from "./layout.js";
 import { type OtpMailData, otpTemplate } from "./otp.template.js";
+import { type PasswordResetMailData, passwordResetTemplate } from "./passwordReset.template.js";
 import { type WelcomeMailData, welcomeTemplate } from "./welcome.template.js";
 
 /**
@@ -11,6 +12,7 @@ import { type WelcomeMailData, welcomeTemplate } from "./welcome.template.js";
 export type MailTemplateData = {
   welcome: WelcomeMailData;
   otp: OtpMailData;
+  passwordReset: PasswordResetMailData;
 };
 
 export type MailTemplateName = keyof MailTemplateData;
@@ -18,6 +20,7 @@ export type MailTemplateName = keyof MailTemplateData;
 const templates: { [Name in MailTemplateName]: (data: MailTemplateData[Name]) => RenderedMail } = {
   welcome: welcomeTemplate,
   otp: otpTemplate,
+  passwordReset: passwordResetTemplate,
 };
 
 /** Builds the subject, text and HTML of the named template. */

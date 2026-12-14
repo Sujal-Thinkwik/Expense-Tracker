@@ -99,6 +99,10 @@ const SignInForm = () => {
           )}
         />
 
+        <Link href="/forgot-password" style={{ alignSelf: "flex-end", textDecoration: "none" }}>
+          <Text fz="sm" c="primary" fw={600}>Forgot password?</Text>
+        </Link>
+
         <Button
           type="submit"
           color="primary"
