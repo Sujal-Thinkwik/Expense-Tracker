@@ -11,9 +11,9 @@ import {
   type Relation,
 } from "typeorm";
 
-import { Category } from "./category.entity.js";
+import { Category } from "./category.modal.js";
 import { numericTransformer } from "./transformers.js";
-import { User } from "./user.entity.js";
+import { User } from "./user.modal.js";
 
 /** A monthly spending limit for one debit category; applies to every month until changed. */
 @Entity({ name: "budgets" })

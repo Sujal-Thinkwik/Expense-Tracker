@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import pg from "pg";
 import { DataSource } from "typeorm";
 
-import { Budget, Category, Transaction, User } from "@/entities/index.js";
+import { Budget, Category, Transaction, User } from "@/modals/index.js";
 
 dotenv.config();
 

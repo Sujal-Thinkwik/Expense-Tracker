@@ -1,8 +1,8 @@
 import { Brackets } from "typeorm";
 import { z } from "zod";
 import { AppDataSource } from "@/config/data-source.js";
-import type { TransactionType } from "@/entities/enums.js";
-import { Transaction } from "@/entities/transaction.entity.js";
+import type { TransactionType } from "@/modals/enums.js";
+import { Transaction } from "@/modals/transaction.modal.js";
 import type { TransactionRecord, TransactionSummary } from "@/types/index.js";
 import type { TransactionInput, TransactionListQuery } from "@/validators/transaction.schema.js";
 

@@ -1,5 +1,5 @@
 import { AppDataSource } from "@/config/data-source.js";
-import { Category } from "@/entities/category.entity.js";
+import { Category } from "@/modals/category.modal.js";
 import type { CategoryRecord, TransactionType } from "@/types/index.js";
 import type { CategoryInput } from "@/validators/category.schema.js";
 

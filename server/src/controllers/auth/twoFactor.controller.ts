@@ -33,10 +33,18 @@ export const sendSignInCode = async (user: UserRecord, res: Response) => {
       expiresInMinutes: Math.round(OTP_TTL_SECONDS / 60),
     });
   } catch (error) {
-    console.error(`[mail] Sign-in code to ${user.email} failed:`, error instanceof Error ? error.message : error);
+    console.error(
+      `[mail] Sign-in code to ${user.email} failed:`,
+      error instanceof Error ? error.message : error,
+    );
     res
       .status(502)
-      .json(errorResponse("We couldn't email your sign-in code. Please try again.", "MAIL_FAILED"));
+      .json(
+        errorResponse(
+          "We couldn't email your sign-in code. Please try again.",
+          "MAIL_FAILED",
+        ),
+      );
     return;
   }
 
@@ -52,10 +60,22 @@ export const sendSignInCode = async (user: UserRecord, res: Response) => {
 };
 
 /** Why a challenge was refused, as a response. The client starts over on anything but WRONG_CODE. */
-const FAILURES: Record<Exclude<OtpFailure, "WRONG_CODE">, { status: number; message: string }> = {
-  EXPIRED: { status: 401, message: "Your code has expired. Please sign in again." },
-  INVALID: { status: 401, message: "This sign-in attempt is no longer valid. Please sign in again." },
-  TOO_MANY_ATTEMPTS: { status: 429, message: "Too many wrong codes. Please sign in again." },
+const FAILURES: Record<
+  Exclude<OtpFailure, "WRONG_CODE">,
+  { status: number; message: string }
+> = {
+  EXPIRED: {
+    status: 401,
+    message: "Your code has expired. Please sign in again.",
+  },
+  INVALID: {
+    status: 401,
+    message: "This sign-in attempt is no longer valid. Please sign in again.",
+  },
+  TOO_MANY_ATTEMPTS: {
+    status: 429,
+    message: "Too many wrong codes. Please sign in again.",
+  },
 };
 
 const OTP_ERROR_CODES = {
@@ -65,12 +85,20 @@ const OTP_ERROR_CODES = {
 } as const;
 
 // POST /auth/verify-otp  { challengeToken, code }  -> same response as a normal sign-in
-export const verifyOtpController = async (req: Request, res: Response): Promise<void> => {
+export const verifyOtpController = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const { challengeToken, code } = req.body ?? {};
 
-  if (typeof code !== "string" || !new RegExp(`^\\d{${OTP_LENGTH}}$`).test(code)) {
+  if (
+    typeof code !== "string" ||
+    !new RegExp(`^\\d{${OTP_LENGTH}}$`).test(code)
+  ) {
     const message = `Enter the ${OTP_LENGTH}-digit code from your email`;
-    res.status(400).json(errorResponse(message, "VALIDATION_ERROR", { code: message }));
+    res
+      .status(400)
+      .json(errorResponse(message, "VALIDATION_ERROR", { code: message }));
     return;
   }
 
@@ -79,11 +107,15 @@ export const verifyOtpController = async (req: Request, res: Response): Promise<
   if (!result.ok) {
     if (result.reason === "WRONG_CODE") {
       const message = `Incorrect code. ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "try" : "tries"} left.`;
-      res.status(400).json(errorResponse(message, "WRONG_CODE", { code: message }));
+      res
+        .status(400)
+        .json(errorResponse(message, "WRONG_CODE", { code: message }));
       return;
     }
     const failure = FAILURES[result.reason];
-    res.status(failure.status).json(errorResponse(failure.message, OTP_ERROR_CODES[result.reason]));
+    res
+      .status(failure.status)
+      .json(errorResponse(failure.message, OTP_ERROR_CODES[result.reason]));
     return;
   }
 
@@ -93,17 +125,24 @@ export const verifyOtpController = async (req: Request, res: Response): Promise<
     return;
   }
 
-  res.status(200).json(successResponse("User signed in successfully", signedInData(user)));
+  res
+    .status(200)
+    .json(successResponse("User signed in successfully", signedInData(user)));
 };
 
 // POST /auth/resend-otp  { challengeToken }  -> the old code stops working, a new one is emailed
-export const resendOtpController = async (req: Request, res: Response): Promise<void> => {
+export const resendOtpController = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const result = replaceOtpChallenge(req.body?.challengeToken);
 
   if (!result.ok) {
     const reason = result.reason === "WRONG_CODE" ? "INVALID" : result.reason;
     const failure = FAILURES[reason];
-    res.status(failure.status).json(errorResponse(failure.message, OTP_ERROR_CODES[reason]));
+    res
+      .status(failure.status)
+      .json(errorResponse(failure.message, OTP_ERROR_CODES[reason]));
     return;
   }
 

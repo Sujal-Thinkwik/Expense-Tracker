@@ -8,9 +8,9 @@ import {
   type Relation,
 } from "typeorm";
 
-import { Budget } from "./budget.entity.js";
-import { Category } from "./category.entity.js";
-import { Transaction } from "./transaction.entity.js";
+import { Budget } from "./budget.modal.js";
+import { Category } from "./category.modal.js";
+import { Transaction } from "./transaction.modal.js";
 
 @Entity({ name: "users" })
 export class User {

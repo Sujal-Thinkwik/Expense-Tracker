@@ -11,10 +11,10 @@ import {
   type Relation,
 } from "typeorm";
 
-import { Category } from "./category.entity.js";
+import { Category } from "./category.modal.js";
 import { PAYMENT_METHODS, TRANSACTION_TYPES, type PaymentMethod, type TransactionType } from "./enums.js";
 import { numericTransformer } from "./transformers.js";
-import { User } from "./user.entity.js";
+import { User } from "./user.modal.js";
 
 /** Money in (CREDIT) or out (DEBIT), always filed under one of the user's categories. */
 @Entity({ name: "transactions" })

@@ -56,7 +56,7 @@ export const resetPasswordController = async (req: Request, res: Response): Prom
       return;
     }
 
-    const passwordHash = await bcrypt.hash(data.password, 10);
+    const passwordHash = await bcrypt.hash(data.password, 10); //what is password hash with salt?
     await resetUserPassword(user.id, passwordHash);
     consumePasswordResetToken(verified.jti);
 

@@ -12,10 +12,10 @@ import {
   type Relation,
 } from "typeorm";
 
-import { Budget } from "./budget.entity.js";
-import { Transaction } from "./transaction.entity.js";
+import { Budget } from "./budget.modal.js";
+import { Transaction } from "./transaction.modal.js";
 import { TRANSACTION_TYPES, type TransactionType } from "./enums.js";
-import { User } from "./user.entity.js";
+import { User } from "./user.modal.js";
 
 @Entity({ name: "categories" })
 @Unique("categories_user_id_name_type_key", ["userId", "name", "type"])

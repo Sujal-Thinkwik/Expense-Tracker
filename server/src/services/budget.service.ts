@@ -1,5 +1,5 @@
 import { AppDataSource } from "@/config/data-source.js";
-import { Budget } from "@/entities/budget.entity.js";
+import { Budget } from "@/modals/budget.modal.js";
 import type { BudgetRecord } from "@/types/index.js";
 import { monthRange } from "@/utils/month.js";
 import { getSpendingByCategory } from "./transaction.service.js";
