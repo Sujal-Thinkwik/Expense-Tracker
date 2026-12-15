@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
-import type { UserRecord } from "../../models/user.model.js";
+import type { UserRecord } from "../../types/index.js";
 import { findUserByEmail } from "../../services/user.service.js";
 import {
   generateAccessToken,

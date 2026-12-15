@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { UserRecord } from "../../models/user.model.js";
+import type { UserRecord } from "../../types/index.js";
 import { sendMail } from "../../services/mail.service.js";
 import { findUserById } from "../../services/user.service.js";
 import { errorResponse, successResponse } from "../../utils/apiResponse.js";

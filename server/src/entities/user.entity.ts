@@ -26,8 +26,8 @@ export class User {
   @Column({ type: "varchar", length: 255, unique: true })
   email!: string;
 
-  /** Hashed. Not loaded unless asked for with `select` / `addSelect`. */
-  @Column({ type: "varchar", length: 255, select: false })
+  /** bcrypt hash. Never send it to the client (see toPublicUser / signedInData). */
+  @Column({ type: "varchar", length: 255 })
   password!: string;
 
   /** Goes up by one on logout; tokens issued with an older value stop working. */

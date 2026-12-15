@@ -12,8 +12,7 @@ import express, {
 import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 
-import { initializeDataSource } from "./config/data-source.js";
-import { testConnection } from "./config/database.js";
+import { initializeDataSource, testConnection } from "./config/data-source.js";
 import { buildOpenApiSpec } from "./docs/openapi.js";
 import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
@@ -117,8 +116,8 @@ app.get("/db-health", async (_req: Request, res: Response) => {
 // Server initialization
 const startServer = async (): Promise<void> => {
   try {
-    await validateDatabaseConnection();
     await initializeDataSource();
+    await validateDatabaseConnection();
 
     app.listen(port, () => {
       console.log(`Server running at ${baseUrl}`);

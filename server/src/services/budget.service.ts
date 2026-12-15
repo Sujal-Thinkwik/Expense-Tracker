@@ -1,33 +1,36 @@
-import { query } from "../config/database.js";
-import { BUDGET_COLUMNS, type BudgetRecord, type BudgetRow } from "../models/budget.model.js";
+import { AppDataSource } from "../config/data-source.js";
+import { Budget } from "../entities/budget.entity.js";
+import type { BudgetRecord } from "../types/index.js";
 import { monthRange } from "../utils/month.js";
 import { getSpendingByCategory } from "./transaction.service.js";
 
-const SELECT_BUDGET = `
-  SELECT ${BUDGET_COLUMNS}
-  FROM budgets b
-  JOIN categories c ON c.id = b.category_id`;
+const budgets = () => AppDataSource.getRepository(Budget);
 
 /** All the user's budgets with what was spent in each during `month` ("YYYY-MM"). */
 export async function listBudgets(userId: string, month: string) {
-  const budgets = await query<BudgetRow>(
-    `${SELECT_BUDGET} WHERE b.user_id = $1 ORDER BY c.name`,
-    [userId],
-  );
+  const rows = await budgets().find({
+    where: { userId },
+    relations: { category: true },
+    order: { category: { name: "ASC" } },
+  });
 
   // What was spent per category that month (same query the dashboard uses).
   const [from, to] = monthRange(month);
   const spending = await getSpendingByCategory(userId, from, to);
   const spentByCategory = new Map(spending.map((row) => [row.categoryId, row.spent]));
 
-  const items: BudgetRecord[] = budgets.rows.map((row) => {
-    const spent = spentByCategory.get(row.categoryId) ?? 0;
+  const items: BudgetRecord[] = rows.map((budget) => {
+    const spent = spentByCategory.get(budget.categoryId) ?? 0;
     return {
-      id: row.id,
-      amount: row.amount,
-      category: { id: row.categoryId, name: row.categoryName, color: row.categoryColor },
+      id: budget.id,
+      amount: budget.amount,
+      category: {
+        id: budget.categoryId,
+        name: budget.category!.name,
+        color: budget.category!.color,
+      },
       spent,
-      remaining: row.amount - spent,
+      remaining: budget.amount - spent,
     };
   });
 
@@ -38,26 +41,20 @@ export async function listBudgets(userId: string, month: string) {
   return { month, budgets: items, totals: { budget, spent, remaining: budget - spent } };
 }
 
+/** One of the user's budgets (with its category), or null. */
 export async function findBudget(userId: string, id: string) {
-  const result = await query<BudgetRow>(`${SELECT_BUDGET} WHERE b.id = $1 AND b.user_id = $2`, [
-    id,
-    userId,
-  ]);
-  return result.rows[0] ?? null;
+  return budgets().findOne({ where: { id, userId }, relations: { category: true } });
 }
 
 export async function createBudget(userId: string, categoryId: string, amount: number) {
-  const result = await query<{ id: string }>(
-    `INSERT INTO budgets (user_id, category_id, amount) VALUES ($1, $2, $3) RETURNING id`,
-    [userId, categoryId, amount],
-  );
-  return result.rows[0].id;
+  const result = await budgets().insert({ userId, categoryId, amount });
+  return (result.identifiers[0] as { id: string }).id;
 }
 
 export async function updateBudget(id: string, amount: number) {
-  await query(`UPDATE budgets SET amount = $2, updated_at = NOW() WHERE id = $1`, [id, amount]);
+  await budgets().update(id, { amount });
 }
 
 export async function deleteBudget(id: string) {
-  await query(`DELETE FROM budgets WHERE id = $1`, [id]);
+  await budgets().delete(id);
 }

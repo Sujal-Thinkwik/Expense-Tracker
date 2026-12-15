@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
 import { getUserId } from "../../middleware/auth.middleware.js";
-import type { UserRecord } from "../../models/user.model.js";
+import type { UserRecord } from "../../types/index.js";
 import {
   createPassword,
   findUserById,

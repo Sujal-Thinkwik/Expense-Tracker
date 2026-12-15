@@ -1,8 +1,8 @@
 import type { ValueTransformer } from "typeorm";
 
-/** Postgres returns NUMERIC as a string; this turns it into a JS number. */
+/** Makes sure NUMERIC columns always reach the app as JS numbers. */
 export const numericTransformer: ValueTransformer = {
   to: (value?: number | null) => value,
-  from: (value?: string | null) =>
-    value === null || value === undefined ? value : parseFloat(value),
+  from: (value?: string | number | null) =>
+    value === null || value === undefined ? value : Number(value),
 };
