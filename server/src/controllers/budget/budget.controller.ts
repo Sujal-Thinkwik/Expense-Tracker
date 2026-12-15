@@ -1,21 +1,21 @@
 import type { Request, Response } from "express";
-import { getUserId } from "../../middleware/auth.middleware.js";
+import { getUserId } from "@/middleware/auth.middleware.js";
 import {
   createBudget,
   deleteBudget,
   findBudget,
   listBudgets,
   updateBudget,
-} from "../../services/budget.service.js";
-import { findCategory } from "../../services/category.service.js";
-import { currentMonth } from "../../utils/month.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { isUniqueViolation, parseBody } from "../../utils/validation.js";
+} from "@/services/budget.service.js";
+import { findCategory } from "@/services/category.service.js";
+import { currentMonth } from "@/utils/month.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
+import { isUniqueViolation, parseBody } from "@/utils/validation.js";
 import {
   budgetMonthSchema,
   createBudgetSchema,
   updateBudgetSchema,
-} from "../../validators/budget.schema.js";
+} from "@/validators/budget.schema.js";
 
 const notFound = (res: Response) =>
   res.status(404).json(errorResponse("Budget not found", "NOT_FOUND"));

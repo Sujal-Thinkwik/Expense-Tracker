@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { getUserId } from "../../middleware/auth.middleware.js";
-import { getDashboard } from "../../services/dashboard.service.js";
-import { successResponse } from "../../utils/apiResponse.js";
+import { getUserId } from "@/middleware/auth.middleware.js";
+import { getDashboard } from "@/services/dashboard.service.js";
+import { successResponse } from "@/utils/apiResponse.js";
 
 // ?year=2026; anything else means this year.
 const yearSchema = z.coerce.number().int().min(2000).max(2100).optional().catch(undefined);

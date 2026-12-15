@@ -1,16 +1,16 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
-import { findUserByEmail, findUserById, resetUserPassword } from "../../services/user.service.js";
-import { sendMail } from "../../services/mail.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { parseBody } from "../../utils/validation.js";
+import { findUserByEmail, findUserById, resetUserPassword } from "@/services/user.service.js";
+import { sendMail } from "@/services/mail.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
+import { parseBody } from "@/utils/validation.js";
 import {
   consumePasswordResetToken,
   createPasswordResetToken,
   PASSWORD_RESET_TTL_SECONDS,
   verifyPasswordResetToken,
-} from "../../utils/passwordReset.js";
-import { forgotPasswordSchema, resetPasswordSchema } from "../../validators/user.schema.js";
+} from "@/utils/passwordReset.js";
+import { forgotPasswordSchema, resetPasswordSchema } from "@/validators/user.schema.js";
 
 const genericForgotMessage = "If an account exists for that email, we sent password reset instructions.";
 

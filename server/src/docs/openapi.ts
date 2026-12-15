@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { categorySchema } from "../validators/category.schema.js";
-import { transactionPatchSchema, transactionSchema } from "../validators/transaction.schema.js";
-import { changePasswordSchema, createPasswordSchema, profileSchema, twoFactorSchema } from "../validators/user.schema.js";
-import { createBudgetSchema, updateBudgetSchema } from "../validators/budget.schema.js";
+import { categorySchema } from "@/validators/category.schema.js";
+import { transactionPatchSchema, transactionSchema } from "@/validators/transaction.schema.js";
+import { changePasswordSchema, createPasswordSchema, profileSchema, twoFactorSchema } from "@/validators/user.schema.js";
+import { createBudgetSchema, updateBudgetSchema } from "@/validators/budget.schema.js";
 
 /** zod schema -> OpenAPI schema (drops the $schema key and long regexes). */
 const fromZod = (schema: z.ZodType, example: Record<string, unknown>) => {

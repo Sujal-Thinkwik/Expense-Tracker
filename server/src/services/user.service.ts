@@ -1,6 +1,6 @@
-import { AppDataSource } from "../config/data-source.js";
-import { User } from "../entities/user.entity.js";
-import type { CreateUserInput, UserRecord } from "../types/index.js";
+import { AppDataSource } from "@/config/data-source.js";
+import { User } from "@/entities/user.entity.js";
+import type { CreateUserInput, UserRecord } from "@/types/index.js";
 
 const users = () => AppDataSource.getRepository(User);
 

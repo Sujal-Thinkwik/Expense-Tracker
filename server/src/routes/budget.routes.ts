@@ -4,8 +4,8 @@ import {
   deleteBudgetController,
   listBudgetsController,
   updateBudgetController,
-} from "../controllers/budget/budget.controller.js";
-import { requireAuth, validateIdParam } from "../middleware/auth.middleware.js";
+} from "@/controllers/budget/budget.controller.js";
+import { requireAuth, validateIdParam } from "@/middleware/auth.middleware.js";
 
 const router = Router();
 

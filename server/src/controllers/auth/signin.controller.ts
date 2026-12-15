@@ -1,14 +1,14 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
-import type { UserRecord } from "../../types/index.js";
-import { findUserByEmail } from "../../services/user.service.js";
+import type { UserRecord } from "@/types/index.js";
+import { findUserByEmail } from "@/services/user.service.js";
 import {
   generateAccessToken,
   generateRefreshToken,
   getTokenExpiry,
-} from "../../utils/jwt.js";
+} from "@/utils/jwt.js";
 
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
 import { sendSignInCode } from "./twoFactor.controller.js";
 
 /** The user and a fresh token pair: what a finished sign-in returns. */

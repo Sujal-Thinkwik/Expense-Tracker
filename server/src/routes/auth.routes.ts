@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { signupController } from "../controllers/auth/signup.controller.js";
-import { signinController } from "../controllers/auth/signin.controller.js";
-import { logoutController } from "../controllers/auth/logout.controller.js";
-import { refreshController } from "../controllers/auth/refresh.controller.js";
-import { resendOtpController, verifyOtpController } from "../controllers/auth/twoFactor.controller.js";
-import { forgotPasswordController, resetPasswordController } from "../controllers/auth/passwordReset.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+import { signupController } from "@/controllers/auth/signup.controller.js";
+import { signinController } from "@/controllers/auth/signin.controller.js";
+import { logoutController } from "@/controllers/auth/logout.controller.js";
+import { refreshController } from "@/controllers/auth/refresh.controller.js";
+import { resendOtpController, verifyOtpController } from "@/controllers/auth/twoFactor.controller.js";
+import { forgotPasswordController, resetPasswordController } from "@/controllers/auth/passwordReset.controller.js";
+import { requireAuth } from "@/middleware/auth.middleware.js";
 
 const router = Router();
 

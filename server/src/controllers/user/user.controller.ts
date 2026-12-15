@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
-import { getUserId } from "../../middleware/auth.middleware.js";
-import type { UserRecord } from "../../types/index.js";
+import { getUserId } from "@/middleware/auth.middleware.js";
+import type { UserRecord } from "@/types/index.js";
 import {
   createPassword,
   findUserById,
@@ -9,16 +9,16 @@ import {
   setTwoFactor,
   updatePassword,
   updateUserName,
-} from "../../services/user.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { generateAccessToken, generateRefreshToken, getTokenExpiry } from "../../utils/jwt.js";
-import { parseBody } from "../../utils/validation.js";
+} from "@/services/user.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
+import { generateAccessToken, generateRefreshToken, getTokenExpiry } from "@/utils/jwt.js";
+import { parseBody } from "@/utils/validation.js";
 import {
   changePasswordSchema,
   createPasswordSchema,
   profileSchema,
   twoFactorSchema,
-} from "../../validators/user.schema.js";
+} from "@/validators/user.schema.js";
 
 /** The user as the API returns it (never the password hash). */
 const toPublicUser = (user: UserRecord) => ({

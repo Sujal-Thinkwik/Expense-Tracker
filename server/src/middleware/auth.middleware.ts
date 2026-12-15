@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { getTokenVersion } from "../services/user.service.js";
-import { errorResponse } from "../utils/apiResponse.js";
+import { getTokenVersion } from "@/services/user.service.js";
+import { errorResponse } from "@/utils/apiResponse.js";
 
 /**
  * Requires a valid access token in the Authorization header

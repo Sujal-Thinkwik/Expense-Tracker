@@ -1,10 +1,10 @@
 import { Brackets } from "typeorm";
 import { z } from "zod";
-import { AppDataSource } from "../config/data-source.js";
-import type { TransactionType } from "../entities/enums.js";
-import { Transaction } from "../entities/transaction.entity.js";
-import type { TransactionRecord, TransactionSummary } from "../types/index.js";
-import type { TransactionInput, TransactionListQuery } from "../validators/transaction.schema.js";
+import { AppDataSource } from "@/config/data-source.js";
+import type { TransactionType } from "@/entities/enums.js";
+import { Transaction } from "@/entities/transaction.entity.js";
+import type { TransactionRecord, TransactionSummary } from "@/types/index.js";
+import type { TransactionInput, TransactionListQuery } from "@/validators/transaction.schema.js";
 
 const transactions = () => AppDataSource.getRepository(Transaction);
 

@@ -1,8 +1,8 @@
-import type { Category } from "../entities/category.entity.js";
-import type { PaymentMethod, TransactionType } from "../entities/enums.js";
-import type { User } from "../entities/user.entity.js";
+import type { Category } from "@/entities/category.entity.js";
+import type { PaymentMethod, TransactionType } from "@/entities/enums.js";
+import type { User } from "@/entities/user.entity.js";
 
-export type { PaymentMethod, TransactionType } from "../entities/enums.js";
+export type { PaymentMethod, TransactionType } from "@/entities/enums.js";
 
 // ── Users ────────────────────────────────────────────────────────────────────
 

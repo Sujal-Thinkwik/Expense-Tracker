@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { getUserId } from "../../middleware/auth.middleware.js";
-import { findCategory } from "../../services/category.service.js";
+import { getUserId } from "@/middleware/auth.middleware.js";
+import { findCategory } from "@/services/category.service.js";
 import {
   createTransaction,
   deleteTransaction,
@@ -8,15 +8,15 @@ import {
   getTransactionSummary,
   listTransactions,
   updateTransaction,
-} from "../../services/transaction.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { parseBody } from "../../utils/validation.js";
+} from "@/services/transaction.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
+import { parseBody } from "@/utils/validation.js";
 import {
   type TransactionInput,
   transactionListQuerySchema,
   transactionPatchSchema,
   transactionSchema,
-} from "../../validators/transaction.schema.js";
+} from "@/validators/transaction.schema.js";
 
 const notFound = (res: Response) =>
   res.status(404).json(errorResponse("Transaction not found", "NOT_FOUND"));

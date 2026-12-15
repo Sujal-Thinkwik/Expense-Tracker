@@ -5,8 +5,8 @@ import {
   listTransactionsController,
   transactionSummaryController,
   updateTransactionController,
-} from "../controllers/transaction/transaction.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+} from "@/controllers/transaction/transaction.controller.js";
+import { requireAuth } from "@/middleware/auth.middleware.js";
 
 const router = Router();
 

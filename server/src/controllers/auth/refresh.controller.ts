@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
-import { getTokenVersion } from "../../services/user.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
+import { getTokenVersion } from "@/services/user.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
 import {
   generateAccessToken,
   generateRefreshToken,
   getTokenExpiry,
-} from "../../utils/jwt.js";
-import { parseBody } from "../../utils/validation.js";
+} from "@/utils/jwt.js";
+import { parseBody } from "@/utils/validation.js";
 
 const refreshSchema = z.object({
   refreshToken: z.string().min(1, "refreshToken is required"),

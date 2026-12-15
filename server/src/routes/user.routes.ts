@@ -6,8 +6,8 @@ import {
   signOutOthersController,
   twoFactorController,
   updateProfileController,
-} from "../controllers/user/user.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+} from "@/controllers/user/user.controller.js";
+import { requireAuth } from "@/middleware/auth.middleware.js";
 
 const router = Router();
 

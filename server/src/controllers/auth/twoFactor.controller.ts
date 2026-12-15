@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import type { UserRecord } from "../../types/index.js";
-import { sendMail } from "../../services/mail.service.js";
-import { findUserById } from "../../services/user.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
+import type { UserRecord } from "@/types/index.js";
+import { sendMail } from "@/services/mail.service.js";
+import { findUserById } from "@/services/user.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
 import {
   OTP_LENGTH,
   OTP_TTL_SECONDS,
@@ -10,7 +10,7 @@ import {
   createOtpChallenge,
   replaceOtpChallenge,
   verifyOtpChallenge,
-} from "../../utils/otp.js";
+} from "@/utils/otp.js";
 import { signedInData } from "./signin.controller.js";
 
 /** "asha.patel@gmail.com" -> "as•••••••@gmail.com", to show where the code went. */

@@ -4,8 +4,8 @@ import {
   deleteCategoryController,
   listCategoriesController,
   updateCategoryController,
-} from "../controllers/category/category.controller.js";
-import { requireAuth, validateIdParam } from "../middleware/auth.middleware.js";
+} from "@/controllers/category/category.controller.js";
+import { requireAuth, validateIdParam } from "@/middleware/auth.middleware.js";
 
 const router = Router();
 

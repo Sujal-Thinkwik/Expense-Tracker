@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && tsc-alias",
     "start": "node dist/server.js",
     "seed:stocks": "tsx seedStocks.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -38,6 +38,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.15.5",
     "@types/swagger-ui-express": "^4.1.8",
+    "tsc-alias": "^1.9.12",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3"
   }

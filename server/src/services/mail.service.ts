@@ -6,7 +6,7 @@ import {
   type MailTemplateData,
   type MailTemplateName,
   renderMailTemplate,
-} from "../templates/mail/index.js";
+} from "@/templates/mail/index.js";
 
 dotenv.config();
 

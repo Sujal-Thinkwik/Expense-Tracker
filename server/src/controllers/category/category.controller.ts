@@ -1,15 +1,15 @@
 import type { Request, Response } from "express";
-import { getUserId } from "../../middleware/auth.middleware.js";
+import { getUserId } from "@/middleware/auth.middleware.js";
 import {
   createCategory,
   deleteCategory,
   findCategory,
   listCategories,
   updateCategory,
-} from "../../services/category.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { isForeignKeyViolation, isUniqueViolation, parseBody } from "../../utils/validation.js";
-import { categorySchema, transactionTypeSchema } from "../../validators/category.schema.js";
+} from "@/services/category.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
+import { isForeignKeyViolation, isUniqueViolation, parseBody } from "@/utils/validation.js";
+import { categorySchema, transactionTypeSchema } from "@/validators/category.schema.js";
 
 const DUPLICATE_MESSAGE = "A category with this name and type already exists";
 

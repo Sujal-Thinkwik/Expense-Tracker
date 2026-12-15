@@ -1,10 +1,10 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
-import { clientUrl } from "../../config/app.js";
-import { sendMail } from "../../services/mail.service.js";
-import { createUser, findUserByEmail } from "../../services/user.service.js";
-import { errorResponse, successResponse } from "../../utils/apiResponse.js";
-import { strongPasswordSchema } from "../../validators/password.schema.js";
+import { clientUrl } from "@/config/app.js";
+import { sendMail } from "@/services/mail.service.js";
+import { createUser, findUserByEmail } from "@/services/user.service.js";
+import { errorResponse, successResponse } from "@/utils/apiResponse.js";
+import { strongPasswordSchema } from "@/validators/password.schema.js";
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
