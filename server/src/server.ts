@@ -1,3 +1,5 @@
+import "reflect-metadata";
+
 import cors from "cors";
 import dotenv from "dotenv";
 import express, {
@@ -10,6 +12,7 @@ import express, {
 import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 
+import { initializeDataSource } from "./config/data-source.js";
 import { testConnection } from "./config/database.js";
 import { buildOpenApiSpec } from "./docs/openapi.js";
 import authRoutes from "./routes/auth.routes.js";
@@ -115,6 +118,7 @@ app.get("/db-health", async (_req: Request, res: Response) => {
 const startServer = async (): Promise<void> => {
   try {
     await validateDatabaseConnection();
+    await initializeDataSource();
 
     app.listen(port, () => {
       console.log(`Server running at ${baseUrl}`);

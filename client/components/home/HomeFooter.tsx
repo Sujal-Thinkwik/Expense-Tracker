@@ -65,7 +65,7 @@ const HomeFooter = () => {
       {/* Footer links */}
       <Box py={50} bg="dark.8">
         <Container size="xl">
-          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xl">
+          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xl" >
             <Stack gap="xs" c="white">
               <Logo withDescription={false} align="left" />
               <Text c="gray.5" fz="sm" maw={280}>
@@ -73,18 +73,18 @@ const HomeFooter = () => {
               </Text>
             </Stack>
 
-            <Stack gap="xs">
+            <Stack gap="xs" align="center">
               <Text c="white" fw={700}>
                 Explore
               </Text>
               {homeNavLinks.map((link) => (
-                <Anchor key={link.href} href={link.href} c="gray.5" fz="sm">
+                <Anchor td='none' key={link.href} href={link.href} c="gray.5" fz="sm">
                   {link.label}
                 </Anchor>
               ))}
             </Stack>
 
-            <Stack gap="xs">
+            <Stack gap="xs" align="center">
               <Text c="white" fw={700}>
                 Account
               </Text>
