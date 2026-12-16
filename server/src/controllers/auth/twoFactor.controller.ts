@@ -10,7 +10,7 @@ import {
   createOtpChallenge,
   replaceOtpChallenge,
   verifyOtpChallenge,
-} from "@/utils/otp.js";
+} from "@/services/otp.service.js";
 import { signedInData } from "./signin.controller.js";
 
 /** "asha.patel@gmail.com" -> "as•••••••@gmail.com", to show where the code went. */
@@ -21,10 +21,10 @@ const maskEmail = (email: string) => {
 
 /**
  * Emails the user a new sign-in code and answers with the challenge token the
- * client sends back with that code. Nothing is saved in the database.
+ * client sends back with that code. The code's hash is kept in user_otps.
  */
 export const sendSignInCode = async (user: UserRecord, res: Response) => {
-  const { code, challengeToken, expiresIn } = createOtpChallenge(user.id);
+  const { code, challengeToken, expiresIn } = await createOtpChallenge(user.id);
 
   try {
     await sendMail(user.email, "otp", {
@@ -102,7 +102,7 @@ export const verifyOtpController = async (
     return;
   }
 
-  const result = verifyOtpChallenge(challengeToken, code);
+  const result = await verifyOtpChallenge(challengeToken, code);
 
   if (!result.ok) {
     if (result.reason === "WRONG_CODE") {
@@ -135,7 +135,7 @@ export const resendOtpController = async (
   req: Request,
   res: Response,
 ): Promise<void> => {
-  const result = replaceOtpChallenge(req.body?.challengeToken);
+  const result = await replaceOtpChallenge(req.body?.challengeToken);
 
   if (!result.ok) {
     const reason = result.reason === "WRONG_CODE" ? "INVALID" : result.reason;

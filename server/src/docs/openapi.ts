@@ -209,7 +209,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
           twoFactorRequired: { type: "boolean", const: true },
           challengeToken: {
             type: "string",
-            description: "Send to `POST /auth/verify-otp` with the emailed code. Holds a hash of the code, never the code.",
+            description: "Send to `POST /auth/verify-otp` with the emailed code. Identifies the pending code; it is not the code.",
           },
           email: { type: "string", example: "as•••••••@gmail.com", description: "Where the code was sent (masked)." },
           expiresIn: { type: "integer", example: 300, description: "Seconds until the code stops working." },
@@ -392,7 +392,7 @@ export const buildOpenApiSpec = (serverUrl: string) => ({
         tags: ["Auth"],
         summary: "Finish a two-factor sign-in with the emailed code",
         description:
-          "Codes last 5 minutes and aren't stored anywhere; the challenge token proves which code was sent. " +
+          "Codes last 5 minutes. Only a hash of the code is stored, one per user; a new code replaces the old one. " +
           "5 wrong codes end the attempt. A code works once.",
         requestBody: jsonBody("VerifyOtpInput"),
         responses: {

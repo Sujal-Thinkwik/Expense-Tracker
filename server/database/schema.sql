@@ -79,3 +79,18 @@ CREATE TABLE IF NOT EXISTS budgets (
   -- One budget per category.
   CONSTRAINT budgets_user_id_category_id_key UNIQUE (user_id, category_id)
 );
+
+-- The two-factor sign-in code waiting to be entered. One per user: a new code
+-- replaces the previous one, and the row is deleted once its code is used.
+-- Only a keyed hash of the code is stored, never the code itself.
+CREATE TABLE IF NOT EXISTS user_otps (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  -- HMAC-SHA256 (hex) of the code.
+  code_hash  VARCHAR(64) NOT NULL,
+  -- Wrong codes entered so far; at 5 the code stops working.
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  expires_at TIMESTAMPTZ(6) NOT NULL,
+  created_at TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT user_otps_user_id_key UNIQUE (user_id)
+);

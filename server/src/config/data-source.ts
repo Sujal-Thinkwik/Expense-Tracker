@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import pg from "pg";
 import { DataSource } from "typeorm";
 
-import { Budget, Category, Transaction, User } from "@/modals/index.js";
+import { Budget, Category, Transaction, User, UserOtp } from "@/modals/index.js";
 
 dotenv.config();
 
@@ -32,7 +32,7 @@ export const AppDataSource = new DataSource({
         database: process.env.DB_NAME ?? "expense_tracker",
       }),
   ssl,
-  entities: [User, Category, Transaction, Budget],
+  entities: [User, Category, Transaction, Budget, UserOtp],
   synchronize: false,
   logging: process.env.DB_LOGGING === "true" ? ["query", "error"] : ["error"],
 });
