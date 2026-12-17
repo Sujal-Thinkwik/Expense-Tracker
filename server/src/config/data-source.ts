@@ -1,12 +1,11 @@
 import "reflect-metadata";
 
-import dotenv from "dotenv";
+import "@/config/env.js";
+
 import pg from "pg";
 import { DataSource } from "typeorm";
 
 import { Budget, Category, Transaction, User, UserOtp } from "@/modals/index.js";
-
-dotenv.config();
 
 // NUMERIC (amounts, SUM(...)) as JS numbers, and DATE as plain "YYYY-MM-DD"
 // strings instead of Date objects at local midnight. Applies to raw results too.

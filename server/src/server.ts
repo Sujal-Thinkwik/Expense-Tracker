@@ -1,7 +1,7 @@
+import "@/config/env.js";
 import "reflect-metadata";
 
 import cors from "cors";
-import dotenv from "dotenv";
 import express, {
   type Express,
   type NextFunction,
@@ -22,8 +22,6 @@ import budgetRoutes from "./routes/budget.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import { errorResponse } from "./utils/apiResponse.js";
 
-dotenv.config();
-
 const app: Express = express();
 const rateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -41,12 +39,7 @@ const rateLimiter = rateLimit({
 });
 
 const port = Number(process.env.PORT ?? 5000);
-const baseUrl =
-  process.env.ENV === "production"
-    ? process.env.PROD_BASE_URL
-    : (process.env.BASE_URL ?? `http://localhost:${port}`);
-
-// const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;
+const baseUrl = process.env.BASE_URL ?? `http://localhost:${port}`;
 const version = process.env.URL_VERSION ?? "v1";
 
 const apiPrefix = `/api/${version}`;

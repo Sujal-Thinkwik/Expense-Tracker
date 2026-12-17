@@ -1,12 +1,16 @@
+import "@/config/env.js";
 import jwt from "jsonwebtoken";
 
-const ACCESS_TOKEN_EXPIRES_IN = Number(
-  process.env.JWT_ACCESS_EXPIRES_IN ?? 900,
-);
+// Reads a lifetime in whole seconds. A bad value (e.g. "604800q") would
+// otherwise become NaN and only fail later inside jwt.sign, so fail at startup.
 
-const REFRESH_TOKEN_EXPIRES_IN = Number(
-  process.env.JWT_REFRESH_EXPIRES_IN ?? 604800,
-);
+const ACCESS_TOKEN_EXPIRES_IN = process.env.JWT_ACCESS_EXPIRES_IN
+  ? Number(process.env.JWT_ACCESS_EXPIRES_IN)
+  : 900;
+
+const REFRESH_TOKEN_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRES_IN
+  ? Number(process.env.JWT_REFRESH_EXPIRES_IN)
+  : 604800;
 
 const getSecret = (key: string): string => {
   const secret = process.env[key];

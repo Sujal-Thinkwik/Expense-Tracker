@@ -1,5 +1,6 @@
+import "@/config/env.js";
+
 import sgMail, { type ResponseError } from "@sendgrid/mail";
-import dotenv from "dotenv";
 import nodemailer, { type Transporter } from "nodemailer";
 // import { Resend } from "resend";
 import {
@@ -7,8 +8,6 @@ import {
   type MailTemplateName,
   renderMailTemplate,
 } from "@/templates/mail/index.js";
-
-dotenv.config();
 
 /**
  * Sends the app's emails. The content of each mail lives in
