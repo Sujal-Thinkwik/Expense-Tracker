@@ -2,7 +2,7 @@
 
 import { SegmentedControl } from "@mantine/core";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { DASHBOARD_YEARS, parseDashboardYear } from "./dashboardYear";
+import { DASHBOARD_YEARS, parseDashboardYear } from "../dashboardYear";
 
 /** Year switcher that keeps the selected year in the URL (?year=2027). */
 const YearTabs = () => {

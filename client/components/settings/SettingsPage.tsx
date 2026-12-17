@@ -6,10 +6,10 @@ import { Skeleton, Tabs } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IoKeyOutline, IoPersonOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
-import ChangePasswordForm from "./ChangePasswordForm";
-import ProfileForm from "./ProfileForm";
-import SecurityPanel from "./SecurityPanel";
-import SettingsSection from "./SettingsSection";
+import ChangePasswordForm from "./password/ChangePasswordForm";
+import ProfileForm from "./profile/ProfileForm";
+import SecurityPanel from "./security/SecurityPanel";
+import SettingsSection from "./shared/SettingsSection";
 
 const TABS = ["profile", "password", "security"] as const;
 type SettingsTab = (typeof TABS)[number];

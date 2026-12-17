@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { strongPasswordSchema } from "@/components/auth/password.schema";
+import { strongPasswordSchema } from "@/components/auth/shared/password.schema";
 
 export const profileFormSchema = z.object({
   firstName: z.string().trim().min(2, "First name must be at least 2 characters").max(100),

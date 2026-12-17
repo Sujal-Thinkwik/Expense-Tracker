@@ -1,7 +1,7 @@
 import { formatCurrency } from "@/components/transaction/transaction.utils";
 import { Badge, Card, Group, SimpleGrid, Skeleton, Text } from "@mantine/core";
 import { IoArrowDown, IoArrowUp } from "react-icons/io5";
-import type { Dashboard } from "./dashboard.types";
+import type { Dashboard } from "../dashboard.types";
 
 type SummaryCardProps = {
   summary?: Dashboard["summary"];

@@ -11,8 +11,8 @@ import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { queueWalkthrough } from "@/components/walkthrough/walkthroughQueue";
-import { type CreatePasswordFormValues, createPasswordSchema } from "./auth.schema";
-import { PASSWORD_HINT } from "./password.schema";
+import { type CreatePasswordFormValues, createPasswordSchema } from "../shared/auth.schema";
+import { PASSWORD_HINT } from "../shared/password.schema";
 
 /** First sign-in after registering: the user creates their password, then goes to the app. */
 const CreatePasswordForm = () => {

@@ -5,10 +5,10 @@ import { useGetDashboardQuery } from "@/services/dashboard.service";
 import { Alert, Grid, GridCol, Stack } from "@mantine/core";
 import { useSearchParams } from "next/navigation";
 import { parseDashboardYear } from "./dashboardYear";
-import IncomeExpenseChart from "./IncomeExpenseChart";
-import RecentExpenses from "./RecentExpenses";
-import SpendingByCategoryChart from "./SpendingByCategoryChart";
-import SummaryCard from "./SummaryCard";
+import IncomeExpenseChart from "./charts/IncomeExpenseChart";
+import RecentExpenses from "./recent/RecentExpenses";
+import SpendingByCategoryChart from "./charts/SpendingByCategoryChart";
+import SummaryCard from "./summary/SummaryCard";
 
 /** Loads GET /dashboard once for the year (?year= in the URL) and hands each part its data. */
 const DashboardContent = () => {

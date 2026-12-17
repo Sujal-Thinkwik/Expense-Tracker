@@ -4,7 +4,7 @@ import { formatCurrency } from "@/components/transaction/transaction.utils";
 import { DonutChart } from "@mantine/charts";
 import { Card, Center, ColorSwatch, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { IoPieChartOutline } from "react-icons/io5";
-import type { Dashboard } from "./dashboard.types";
+import type { Dashboard } from "../dashboard.types";
 
 // Show the biggest few; the rest are added together as "Other".
 const MAX_SLICES = 5;

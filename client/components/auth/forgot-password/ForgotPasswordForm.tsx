@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
-} from "./auth.schema";
+} from "../shared/auth.schema";
 
 const ForgotPasswordForm = () => {
   const [forgotPassword, { isLoading }] = useForgotPasswordMutation();

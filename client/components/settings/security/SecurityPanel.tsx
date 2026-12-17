@@ -14,7 +14,7 @@ import {
   IoTimeOutline,
 } from "react-icons/io5";
 import { toast } from "sonner";
-import SettingsSection from "./SettingsSection";
+import SettingsSection from "../shared/SettingsSection";
 
 const HOW_IT_WORKS = [
   {

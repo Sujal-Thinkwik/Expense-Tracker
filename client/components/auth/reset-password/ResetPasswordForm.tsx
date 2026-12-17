@@ -7,8 +7,8 @@ import { Button, Stack, Text, PasswordInput, Title } from "@mantine/core";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { resetPasswordSchema, type ResetPasswordFormValues } from "./auth.schema";
-import { PASSWORD_HINT } from "./password.schema";
+import { resetPasswordSchema, type ResetPasswordFormValues } from "../shared/auth.schema";
+import { PASSWORD_HINT } from "../shared/password.schema";
 
 const ResetPasswordForm = () => {
   const router = useRouter();

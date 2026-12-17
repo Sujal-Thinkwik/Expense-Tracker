@@ -3,7 +3,7 @@
 import ActivityStyleGuard from "@/common/ActivityStyleGuard";
 import Logo from "@/common/Logo";
 import LogoMark from "@/common/LogoMark";
-import LogoutNavItem from "@/components/auth/LogoutNavItem";
+import LogoutNavItem from "@/components/auth/logout/LogoutNavItem";
 import WebHeader from "@/components/header/WebHeader";
 import AppWalkthrough from "@/components/walkthrough/AppWalkthrough";
 import { clearWalkthrough, isWalkthroughQueued } from "@/components/walkthrough/walkthroughQueue";

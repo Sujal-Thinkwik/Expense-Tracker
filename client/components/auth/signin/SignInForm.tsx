@@ -15,12 +15,12 @@ import {
   SIGN_IN_INITIAL_VALUES,
   SignInFormValues,
   signInSchema,
-} from "./auth.schema";
+} from "../shared/auth.schema";
 import { type TwoFactorChallenge, useSignInMutation } from "@/services/auth.service";
 import { toast } from "sonner";
 import { useRouter } from 'next/navigation' 
 import { useState } from "react";
-import VerifyOtpForm from "./VerifyOtpForm";
+import VerifyOtpForm from "../verify-otp/VerifyOtpForm";
 
 const SignInForm = () => {
   const router = useRouter();

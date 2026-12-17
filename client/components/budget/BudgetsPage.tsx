@@ -8,11 +8,11 @@ import { Alert, Button, Card, Divider, Group, SimpleGrid, Skeleton, Stack, Text 
 import { useCallback, useMemo, useState } from "react";
 import { IoAdd, IoPieChartOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import BudgetCard from "./BudgetCard";
-import { openBudgetForm } from "./BudgetForm";
-import BudgetSummary from "./BudgetSummary";
+import BudgetCard from "./list/BudgetCard";
+import { openBudgetForm } from "./form/BudgetForm";
+import BudgetSummary from "./summary/BudgetSummary";
 import type { Budget } from "./budget.types";
-import MonthSwitcher from "./MonthSwitcher";
+import MonthSwitcher from "./shared/MonthSwitcher";
 
 /** Budgets page: monthly totals, then one card per category budget. */
 const BudgetsPage = () => {

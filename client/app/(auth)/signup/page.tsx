@@ -1,4 +1,4 @@
-import SignUpForm from "@/components/auth/SignUpForm";
+import SignUpForm from "@/components/auth/signup/SignUpForm";
 
 const page = () => {
   return <SignUpForm />;

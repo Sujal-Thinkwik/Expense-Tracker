@@ -18,8 +18,8 @@ import {
   SIGN_UP_INITIAL_VALUES,
   SignUpFormValues,
   signUpSchema,
-} from "./auth.schema";
-import { PASSWORD_HINT } from "./password.schema";
+} from "../shared/auth.schema";
+import { PASSWORD_HINT } from "../shared/password.schema";
 import { toast } from "sonner";
 
 const SignUpForm = () => {

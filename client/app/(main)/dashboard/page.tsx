@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import PageHeading from "@/common/PageHeading";
 import DashboardContent from "@/components/dashboard/DashboardContent";
-import IncomeExpenseChart from "@/components/dashboard/IncomeExpenseChart";
-import RecentExpenses from "@/components/dashboard/RecentExpenses";
-import SpendingByCategoryChart from "@/components/dashboard/SpendingByCategoryChart";
-import SummaryCard from "@/components/dashboard/SummaryCard";
-import YearTabs from "@/components/dashboard/YearTabs";
+import IncomeExpenseChart from "@/components/dashboard/charts/IncomeExpenseChart";
+import RecentExpenses from "@/components/dashboard/recent/RecentExpenses";
+import SpendingByCategoryChart from "@/components/dashboard/charts/SpendingByCategoryChart";
+import SummaryCard from "@/components/dashboard/summary/SummaryCard";
+import YearTabs from "@/components/dashboard/shared/YearTabs";
 import { Grid, GridCol, Group, Skeleton, Stack } from "@mantine/core";
 
 /** Shown until the browser has read ?year= from the URL. */

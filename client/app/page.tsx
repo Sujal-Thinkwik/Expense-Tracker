@@ -1,6 +1,6 @@
-import FeaturesSection from "@/components/home/FeaturesSection";
-import HeroBanner from "@/components/home/HeroBanner";
-import HomeLayout from "@/components/home/HomeLayout";
+import FeaturesSection from "@/components/home/sections/FeaturesSection";
+import HeroBanner from "@/components/home/sections/HeroBanner";
+import HomeLayout from "@/components/home/layout/HomeLayout";
 
 const HomePage = () => {
   return (

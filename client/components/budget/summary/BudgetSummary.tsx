@@ -2,7 +2,7 @@ import { formatCurrency } from "@/components/transaction/transaction.utils";
 import { Card, Group, SimpleGrid, Skeleton, Text, ThemeIcon } from "@mantine/core";
 import type { IconType } from "react-icons";
 import { IoCardOutline, IoPieChartOutline, IoWalletOutline } from "react-icons/io5";
-import type { BudgetTotals } from "./budget.types";
+import type { BudgetTotals } from "../budget.types";
 
 type Item = { label: string; value: number; color: string; icon: IconType; hint: string };
 

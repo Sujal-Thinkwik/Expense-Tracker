@@ -1,6 +1,6 @@
 "use client";
 
-import { confirmLogout } from "@/components/auth/confirmLogout";
+import { confirmLogout } from "@/components/auth/logout/confirmLogout";
 import {
   ActionIcon,
   Avatar,
