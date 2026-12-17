@@ -1,5 +1,6 @@
 import { Badge, type BadgeProps } from "@mantine/core";
-import { TYPE_COLOR, TYPE_LABEL, type TransactionType } from "../category.types";
+import type { TransactionType } from "@/types";
+import { TYPE_COLOR, TYPE_LABEL } from "../category.constants";
 
 /** "Credit" / "Debit" badge. */
 const CategoryTypeBadge = ({ type, ...props }: { type: TransactionType } & BadgeProps) => (

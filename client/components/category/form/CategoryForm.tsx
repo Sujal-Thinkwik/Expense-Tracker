@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Group, Stack, Textarea, TextInput } from "@mantine/core";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type { Category } from "../category.types";
+import type { Category } from "@/types";
 import {
   type CategoryFormValues,
   categoryFormSchema,

@@ -11,7 +11,7 @@ import { useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import type { Budget } from "../budget.types";
+import type { Budget } from "@/types";
 
 const budgetFormSchema = z.object({
   categoryId: z.string().min(1, "Choose a category"),

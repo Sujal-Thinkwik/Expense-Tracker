@@ -1,10 +1,4 @@
-import type {
-  LedgerRow,
-  Transaction,
-  TransactionInput,
-  TransactionListParams,
-  TransactionSummary,
-} from "@/components/transaction/transaction.types";
+import type { LedgerRow, Transaction, TransactionInput, TransactionListParams, TransactionSummary } from "@/types";
 import { apiService } from "./api.service";
 import type { ApiResponse } from "./auth.service";
 

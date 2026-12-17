@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import BudgetCard from "./list/BudgetCard";
 import { openBudgetForm } from "./form/BudgetForm";
 import BudgetSummary from "./summary/BudgetSummary";
-import type { Budget } from "./budget.types";
+import type { Budget } from "@/types";
 import MonthSwitcher from "./shared/MonthSwitcher";
 
 /** Budgets page: monthly totals, then one card per category budget. */

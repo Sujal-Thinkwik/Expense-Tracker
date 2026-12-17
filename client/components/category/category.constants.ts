@@ -1,7 +1,4 @@
-export type TransactionType = "CREDIT" | "DEBIT";
-
-/** Table filter: every category, or one type. */
-export type CategoryFilter = "ALL" | TransactionType;
+import type { TransactionType } from "@/types";
 
 export const TYPE_LABEL: Record<TransactionType, string> = {
   CREDIT: "Credit",
@@ -34,20 +31,3 @@ export const CATEGORY_COLORS = [
   "cyan",
   "gray",
 ];
-
-export type Category = {
-  id: string;
-  name: string;
-  type: TransactionType;
-  color: string;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type CategoryInput = {
-  name: string;
-  type: TransactionType;
-  color: string;
-  description?: string | null;
-};

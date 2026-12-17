@@ -8,7 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { IoInformationCircleOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { PASSWORD_HINT } from "@/components/auth/shared/password.schema";
-import { type PasswordFormValues, passwordFormSchema } from "../settings.schema";
+import { type PasswordFormValues, passwordFormSchema } from "../shared/settings.schema";
 
 const EMPTY: PasswordFormValues = { currentPassword: "", newPassword: "", confirmPassword: "" };
 const FIELDS = ["currentPassword", "newPassword", "confirmPassword"] as const;

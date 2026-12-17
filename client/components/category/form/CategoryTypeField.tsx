@@ -1,5 +1,6 @@
 import { Input, SegmentedControl } from "@mantine/core";
-import { TYPE_COLOR, TYPE_OPTIONS, type TransactionType } from "../category.types";
+import type { TransactionType } from "@/types";
+import { TYPE_COLOR, TYPE_OPTIONS } from "../category.constants";
 
 type CategoryTypeFieldProps = {
   value: TransactionType;

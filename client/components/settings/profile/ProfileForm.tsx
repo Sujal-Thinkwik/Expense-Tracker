@@ -8,7 +8,7 @@ import { Avatar, Button, Group, SimpleGrid, Stack, Text, TextInput } from "@mant
 import { Controller, useForm } from "react-hook-form";
 import { IoMailOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { type ProfileFormValues, profileFormSchema } from "../settings.schema";
+import { type ProfileFormValues, profileFormSchema } from "../shared/settings.schema";
 
 const memberSince = (createdAt?: string | null) =>
   createdAt

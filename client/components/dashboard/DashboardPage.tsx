@@ -11,7 +11,7 @@ import SpendingByCategoryChart from "./charts/SpendingByCategoryChart";
 import SummaryCard from "./summary/SummaryCard";
 
 /** Loads GET /dashboard once for the year (?year= in the URL) and hands each part its data. */
-const DashboardContent = () => {
+const DashboardPage = () => {
   const year = parseDashboardYear(useSearchParams().get("year"));
   const { data, isLoading, error } = useGetDashboardQuery(year);
 
@@ -45,4 +45,4 @@ const DashboardContent = () => {
   );
 };
 
-export default DashboardContent;
+export default DashboardPage;

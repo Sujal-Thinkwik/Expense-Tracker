@@ -1,7 +1,8 @@
 import type { AppTableColumn } from "@/common/AppTable";
 import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
 import { Group, Text } from "@mantine/core";
-import { type LedgerRow, PAYMENT_METHOD_LABEL, type Transaction } from "../transaction.types";
+import type { LedgerRow, Transaction } from "@/types";
+import { PAYMENT_METHOD_LABEL } from "../transaction.constants";
 import { formatCurrency, formatDate } from "../transaction.utils";
 import TransactionRowMenu from "./TransactionRowMenu";
 

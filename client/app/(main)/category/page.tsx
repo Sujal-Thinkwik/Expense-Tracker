@@ -1,13 +1,13 @@
 import PageSkeleton from "@/common/PageSkeleton";
-import CategoryManager from "@/components/category/CategoryManager";
+import CategoryPage from "@/components/category/CategoryPage";
 import { Suspense } from "react";
 
-const CategoryPage = () => {
+const Category = () => {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <CategoryManager />
+      <CategoryPage />
     </Suspense>
   );
 };
 
-export default CategoryPage;
+export default Category;

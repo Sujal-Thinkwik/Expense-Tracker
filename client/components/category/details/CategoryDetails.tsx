@@ -3,7 +3,8 @@
 import { closeAppModal, openAppModal } from "@/common/AppModal";
 import { Button, Divider, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 import { IoCreateOutline } from "react-icons/io5";
-import { type Category, TYPE_LABEL } from "../category.types";
+import type { Category } from "@/types";
+import { TYPE_LABEL } from "../category.constants";
 import { openCategoryForm } from "../form/CategoryForm";
 import CategoryColorDot from "../shared/CategoryColorDot";
 import CategoryTypeBadge from "../shared/CategoryTypeBadge";

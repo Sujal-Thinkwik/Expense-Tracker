@@ -3,14 +3,10 @@
 import { openConfirmModal } from "@/common/AppModal";
 import AppTable, { type AppTableColumn, type SortDirection } from "@/common/AppTable";
 import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
-import TransactionRowMenu from "@/components/transaction/list/TransactionRowMenu";
-import {
-  type LedgerRow,
-  PAYMENT_METHOD_LABEL,
-  type PaymentMethod,
-  type Transaction,
-} from "@/components/transaction/transaction.types";
-import { formatCurrency, formatDate } from "@/components/transaction/transaction.utils";
+import TransactionRowMenu from "@/components/transaction-history/list/TransactionRowMenu";
+import type { LedgerRow, PaymentMethod, Transaction } from "@/types";
+import { PAYMENT_METHOD_LABEL } from "@/components/transaction-history/transaction.constants";
+import { formatCurrency, formatDate } from "@/components/transaction-history/transaction.utils";
 import { getErrorMessage } from "@/services/getErrorMessage";
 import { useDeleteTransactionMutation } from "@/services/transaction.service";
 import { Badge, Button, Card, Group, Text, Title } from "@mantine/core";

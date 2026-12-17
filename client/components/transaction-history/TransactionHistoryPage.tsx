@@ -19,13 +19,13 @@ import TransactionEmptyState from "./list/TransactionEmptyState";
 import { getTransactionColumns } from "./list/transactionColumns";
 import TransactionToolbar from "./list/TransactionToolbar";
 import TransactionSummary from "./summary/TransactionSummary";
-import type { Transaction, TransactionFilter } from "./transaction.types";
+import type { Transaction, TransactionFilter } from "@/types";
 import { formatCurrency, formatDate } from "./transaction.utils";
 
 const PAGE_SIZE = 10;
 
 /** Transaction History page: credit/debit buttons, totals and the ledger table. */
-const TransactionHistory = () => {
+const TransactionHistoryPage = () => {
   const [filter, setFilter] = useState<TransactionFilter>("ALL");
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebouncedValue(search.trim(), 300);
@@ -162,4 +162,4 @@ const TransactionHistory = () => {
   );
 };
 
-export default TransactionHistory;
+export default TransactionHistoryPage;

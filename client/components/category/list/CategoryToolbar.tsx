@@ -1,6 +1,7 @@
 import { Group, SegmentedControl, Text } from "@mantine/core";
 import { memo } from "react";
-import { type CategoryFilter, TYPE_OPTIONS } from "../category.types";
+import type { CategoryFilter } from "@/types";
+import { TYPE_OPTIONS } from "../category.constants";
 
 const FILTER_OPTIONS = [{ value: "ALL", label: "All" }, ...TYPE_OPTIONS];
 const FILTER_STYLES = { control: { minWidth: 100 } };

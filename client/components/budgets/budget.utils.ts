@@ -1,23 +1,3 @@
-export type Budget = {
-  id: string;
-  /** Monthly limit. */
-  amount: number;
-  category: { id: string; name: string; color: string };
-  /** Spent in this category during the month. */
-  spent: number;
-  /** amount − spent; negative when over budget. */
-  remaining: number;
-};
-
-export type BudgetTotals = { budget: number; spent: number; remaining: number };
-
-export type BudgetMonth = {
-  /** "YYYY-MM" */
-  month: string;
-  budgets: Budget[];
-  totals: BudgetTotals;
-};
-
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",

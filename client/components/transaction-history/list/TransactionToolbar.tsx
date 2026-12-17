@@ -1,7 +1,7 @@
 import { Group, SegmentedControl, Text, TextInput } from "@mantine/core";
 import { memo } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import type { TransactionFilter } from "../transaction.types";
+import type { TransactionFilter } from "@/types";
 
 const FILTER_OPTIONS = [
   { value: "ALL", label: "All" },

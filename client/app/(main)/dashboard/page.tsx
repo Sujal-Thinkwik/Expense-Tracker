@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import PageHeading from "@/common/PageHeading";
-import DashboardContent from "@/components/dashboard/DashboardContent";
+import DashboardPage from "@/components/dashboard/DashboardPage";
 import IncomeExpenseChart from "@/components/dashboard/charts/IncomeExpenseChart";
 import RecentExpenses from "@/components/dashboard/recent/RecentExpenses";
 import SpendingByCategoryChart from "@/components/dashboard/charts/SpendingByCategoryChart";
@@ -25,8 +25,8 @@ const DashboardSkeleton = () => (
 );
 
 // The app is a static export (output: "export"), so the page can't read
-// searchParams on the server; YearTabs and DashboardContent read ?year= in the browser.
-const DashboardPage = () => {
+// searchParams on the server; YearTabs and DashboardPage read ?year= in the browser.
+const Dashboard = () => {
   return (
     <Stack gap="lg">
       <Group w="100%" justify="space-between" align="center">
@@ -41,10 +41,10 @@ const DashboardPage = () => {
       </Group>
 
       <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent />
+        <DashboardPage />
       </Suspense>
     </Stack>
   );
 };
 
-export default DashboardPage;
+export default Dashboard;

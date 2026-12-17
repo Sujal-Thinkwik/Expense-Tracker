@@ -1,4 +1,4 @@
-import type { Dashboard } from "@/components/dashboard/dashboard.types";
+import type { Dashboard } from "@/types";
 import { apiService } from "./api.service";
 import type { ApiResponse } from "./auth.service";
 

@@ -1,9 +1,10 @@
 import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
-import { formatCurrency } from "@/components/transaction/transaction.utils";
+import { formatCurrency } from "@/components/transaction-history/transaction.utils";
 import { ActionIcon, Box, Card, Group, Menu, Progress, SimpleGrid, Text } from "@mantine/core";
 import { memo } from "react";
 import { IoCreateOutline, IoEllipsisVertical, IoTrashOutline } from "react-icons/io5";
-import { type Budget, usageColor } from "../budget.types";
+import type { Budget } from "@/types";
+import { usageColor } from "../budget.utils";
 
 type BudgetCardProps = {
   budget: Budget;

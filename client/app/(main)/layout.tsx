@@ -28,7 +28,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IoChevronBack } from "react-icons/io5";
 
-import { navItems } from "../navlink";
+import { navItems } from "@/config/navlink";
 
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Mobile menu (drawer) open state.

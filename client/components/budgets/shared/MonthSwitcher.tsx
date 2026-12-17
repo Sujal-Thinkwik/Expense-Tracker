@@ -1,6 +1,6 @@
 import { ActionIcon, Group, Skeleton, Text } from "@mantine/core";
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
-import { formatMonth, shiftMonth } from "../budget.types";
+import { formatMonth, shiftMonth } from "../budget.utils";
 
 type MonthSwitcherProps = {
   /** "YYYY-MM", or undefined while loading. */

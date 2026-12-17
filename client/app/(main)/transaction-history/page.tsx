@@ -1,11 +1,11 @@
 import PageSkeleton from "@/common/PageSkeleton";
-import TransactionHistory from "@/components/transaction/TransactionHistory";
+import TransactionHistoryPage from "@/components/transaction-history/TransactionHistoryPage";
 import { Suspense } from "react";
 
-const TransactionHistoryPage = () => (
+const TransactionHistory = () => (
   <Suspense fallback={<PageSkeleton />}>
-    <TransactionHistory />
+    <TransactionHistoryPage />
   </Suspense>
 );
 
-export default TransactionHistoryPage;
+export default TransactionHistory;

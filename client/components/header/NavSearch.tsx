@@ -1,6 +1,6 @@
 "use client";
 
-import { navItems, type NavItem } from "@/app/navlink";
+import { navItems, type NavItem } from "@/config/navlink";
 import { Autocomplete, Group, Text } from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

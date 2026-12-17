@@ -12,12 +12,8 @@ import { DateInput } from "@mantine/dates";
 import { Controller, useForm } from "react-hook-form";
 import { IoCalendarOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import {
-  PAYMENT_METHOD_OPTIONS,
-  type PaymentMethod,
-  type Transaction,
-  type TransactionType,
-} from "../transaction.types";
+import type { PaymentMethod, Transaction, TransactionType } from "@/types";
+import { PAYMENT_METHOD_OPTIONS } from "../transaction.constants";
 import { todayISO } from "../transaction.utils";
 import CategorySelect from "./CategorySelect";
 import {

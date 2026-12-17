@@ -1,6 +1,6 @@
 import type { AppTableColumn } from "@/common/AppTable";
 import { Group, Text } from "@mantine/core";
-import type { Category } from "../category.types";
+import type { Category } from "@/types";
 import CategoryColorDot from "../shared/CategoryColorDot";
 import CategoryTypeBadge from "../shared/CategoryTypeBadge";
 import CategoryRowMenu from "./CategoryRowMenu";

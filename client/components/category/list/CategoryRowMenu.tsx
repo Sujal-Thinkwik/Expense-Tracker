@@ -1,6 +1,6 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import { IoCreateOutline, IoEllipsisVertical, IoEyeOutline, IoTrashOutline } from "react-icons/io5";
-import type { Category } from "../category.types";
+import type { Category } from "@/types";
 import { openCategoryDetails } from "../details/CategoryDetails";
 import { openCategoryForm } from "../form/CategoryForm";
 

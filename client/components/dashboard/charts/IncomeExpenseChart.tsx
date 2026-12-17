@@ -3,7 +3,7 @@
 import { LineChart } from "@mantine/charts";
 import { Card, ColorSwatch, Group, Select, Skeleton, Text, Title } from "@mantine/core";
 import { useMemo, useState } from "react";
-import type { Dashboard } from "../dashboard.types";
+import type { Dashboard } from "@/types";
 
 // Month ranges of the selected year. "This month" shows each day of the current month instead.
 const THIS_MONTH = "This month";

@@ -1,7 +1,7 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import { IoCreateOutline, IoEllipsisVertical, IoTrashOutline } from "react-icons/io5";
 import { openTransactionForm } from "../form/TransactionForm";
-import type { Transaction } from "../transaction.types";
+import type { Transaction } from "@/types";
 
 type TransactionRowMenuProps = {
   transaction: Transaction;

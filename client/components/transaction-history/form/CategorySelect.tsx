@@ -1,6 +1,6 @@
 "use client";
 
-import type { TransactionType } from "@/components/category/category.types";
+import type { TransactionType } from "@/types";
 import CategoryColorDot from "@/components/category/shared/CategoryColorDot";
 import { useGetCategoriesQuery } from "@/services/category.service";
 import { Group, Select, Text } from "@mantine/core";

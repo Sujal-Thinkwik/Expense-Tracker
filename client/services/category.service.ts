@@ -1,8 +1,4 @@
-import type {
-  Category,
-  CategoryInput,
-  TransactionType,
-} from "@/components/category/category.types";
+import type { Category, CategoryInput, TransactionType } from "@/types";
 import { apiService } from "./api.service";
 import type { ApiResponse } from "./auth.service";
 

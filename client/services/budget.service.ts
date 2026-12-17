@@ -1,4 +1,4 @@
-import type { BudgetMonth } from "@/components/budget/budget.types";
+import type { BudgetMonth } from "@/types";
 import { apiService } from "./api.service";
 import type { ApiResponse } from "./auth.service";
 

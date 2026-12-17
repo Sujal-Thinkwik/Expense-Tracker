@@ -1,5 +1,5 @@
 import { CheckIcon, ColorSwatch, Group, Input, Tooltip } from "@mantine/core";
-import { CATEGORY_COLORS } from "../category.types";
+import { CATEGORY_COLORS } from "../category.constants";
 
 type CategoryColorPickerProps = {
   value: string;

@@ -12,14 +12,14 @@ import { Button, Card, Group, Stack } from "@mantine/core";
 import { useCallback, useMemo, useState } from "react";
 import { IoAdd } from "react-icons/io5";
 import { toast } from "sonner";
-import type { Category, CategoryFilter } from "./category.types";
+import type { Category, CategoryFilter } from "@/types";
 import { openCategoryForm } from "./form/CategoryForm";
 import CategoryEmptyState from "./list/CategoryEmptyState";
 import { getCategoryColumns } from "./list/categoryColumns";
 import CategoryToolbar from "./list/CategoryToolbar";
 
 /** Category page: heading, filter and the category table. */
-const CategoryManager = () => {
+const CategoryPage = () => {
   const { data: categories, isLoading, error } = useGetCategoriesQuery();
   const [deleteCategory] = useDeleteCategoryMutation();
   const [filter, setFilter] = useState<CategoryFilter>("ALL");
@@ -87,4 +87,4 @@ const CategoryManager = () => {
   );
 };
 
-export default CategoryManager;
+export default CategoryPage;
